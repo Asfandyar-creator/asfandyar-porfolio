@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { easing } from "maath";
 
-export type ViewTarget = "overview" | "projects" | "experience" | "about" | "contact";
+export type ViewTarget = "overview" | "projects" | "experience" | "about" | "contact" | "homelab";
 
 interface SceneProps {
   currentView: ViewTarget;
@@ -19,6 +19,7 @@ const CAMERA_POSITIONS: Record<ViewTarget, { pos: [number, number, number]; look
   projects: { pos: [-0.45, 1.4, 1.35], lookAt: [-0.45, 1.32, 0.1] },
   about: { pos: [0.25, 1.62, 1.45], lookAt: [0.28, 1.35, -0.15] },
   experience: { pos: [1.5, 1.95, 1.35], lookAt: [1.5, 1.82, -0.6] },
+  homelab: { pos: [1.8, 1.45, 0.9], lookAt: [1.8, 1.1, -0.3] },
   contact: { pos: [0.2, 1.28, 1.15], lookAt: [0.2, 0.95, 0.35] },
 };
 
@@ -70,12 +71,26 @@ function DiamondMarker({
   );
 }
 
-// The REAL keyboard.glb — cloned, normalized to exact desk-pad width, keeping all real keycaps!
 function RealKeyboard({ position }: { position: [number, number, number] }) {
   const { scene } = useGLTF("/models/keyboard.glb");
 
-  const { clonedScene, normScale } = useMemo(() => {
-    const clone = scene.clone();
+  const { clonedScene, finalScale } = useMemo(() => {
+    const clone = scene.clone(true);
+
+    clone.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        if (mesh.material) {
+          const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+          mat.roughness = 0.35;
+          mat.metalness = 0.15;
+          mesh.material = mat;
+        }
+      }
+    });
+
     clone.position.set(0, 0, 0);
     clone.rotation.set(0, 0, 0);
     clone.scale.set(1, 1, 1);
@@ -85,24 +100,25 @@ function RealKeyboard({ position }: { position: [number, number, number] }) {
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
 
-    // Center horizontally and place the very bottom at y = 0
+    // Center horizontally and put bottom at Y = 0
     clone.position.set(-center.x, -box.min.y, -center.z);
 
-    // Normalize width to 0.86 units (exact size of the keyboard pad area on the desk)
+    // Scaled to 0.52 to fit the black desk pad width
     const maxDim = Math.max(size.x, size.z);
-    const s = maxDim > 0 ? 0.86 / maxDim : 1;
+    const s = maxDim > 0 ? 1.80 / maxDim : 1;
 
-    return { clonedScene: clone, normScale: s };
+    return { clonedScene: clone, finalScale: s };
   }, [scene]);
 
+  // Rotated Math.PI (180 deg) so the spacebar faces the robot
   return (
-    <group position={position} rotation={[0, Math.PI, 0]} scale={normScale}>
+    <group position={position} rotation={[0, Math.PI, 0]} scale={finalScale}>
       <primitive object={clonedScene} />
     </group>
   );
 }
 
-// Typing Robot sitting in the chair facing the desk
+// Typing Robot sitting in the chair facing the desk with calibrated typing hands
 function DeskRobot({ position, onClick }: { position: [number, number, number]; onClick: () => void }) {
   const headRef = useRef<THREE.Group>(null);
   const leftArmRef = useRef<THREE.Group>(null);
@@ -111,12 +127,14 @@ function DeskRobot({ position, onClick }: { position: [number, number, number]; 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     if (headRef.current) {
+      // Natural subtle head bobbing & looking slightly down at screen
       headRef.current.rotation.y = Math.sin(t * 1.2) * 0.08;
-      headRef.current.position.y = 0.52 + Math.sin(t * 2.2) * 0.006;
+      headRef.current.position.y = 0.52 + Math.sin(t * 2.2) * 0.005;
     }
     if (leftArmRef.current && rightArmRef.current) {
-      leftArmRef.current.rotation.x = -0.55 + Math.sin(t * 12) * 0.05;
-      rightArmRef.current.rotation.x = -0.55 + Math.cos(t * 12) * 0.05;
+      // Fast realistic mechanical key-tapping motion right above the keycaps
+      leftArmRef.current.rotation.x = -0.42 + Math.sin(t * 14) * 0.045;
+      rightArmRef.current.rotation.x = -0.42 + Math.cos(t * 14) * 0.045;
     }
   });
 
@@ -144,7 +162,7 @@ function DeskRobot({ position, onClick }: { position: [number, number, number]; 
         <meshBasicMaterial color="#34d399" />
       </mesh>
 
-      {/* Gears */}
+      {/* Shoulder Gears */}
       <mesh position={[-0.17, 0.34, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.08, 0.08, 0.04, 16]} />
         <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.2} />
@@ -154,25 +172,30 @@ function DeskRobot({ position, onClick }: { position: [number, number, number]; 
         <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.2} />
       </mesh>
 
-      {/* Arms reaching forward to keyboard */}
+      {/* Left Arm reaching forward directly onto the keycaps */}
       <group ref={leftArmRef} position={[-0.19, 0.32, 0]}>
-        <mesh position={[0, -0.09, 0.08]} rotation={[-0.65, 0, 0.15]}>
-          <boxGeometry args={[0.05, 0.22, 0.05]} />
+        {/* Upper arm */}
+        <mesh position={[0, -0.09, 0.11]} rotation={[-0.50, 0, 0.10]}>
+          <boxGeometry args={[0.05, 0.24, 0.05]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
-        <mesh position={[0.02, -0.19, 0.22]} rotation={[-1.2, 0, 0]}>
-          <boxGeometry args={[0.06, 0.16, 0.04]} />
+        {/* Forearm & Hands reaching over the keys */}
+        <mesh position={[0.03, -0.19, 0.29]} rotation={[-1.02, 0, -0.05]}>
+          <boxGeometry args={[0.06, 0.22, 0.04]} />
           <meshStandardMaterial color="#1e293b" roughness={0.5} />
         </mesh>
       </group>
 
+      {/* Right Arm reaching forward directly onto the keycaps */}
       <group ref={rightArmRef} position={[0.19, 0.32, 0]}>
-        <mesh position={[0, -0.09, 0.08]} rotation={[-0.65, 0, -0.15]}>
-          <boxGeometry args={[0.05, 0.22, 0.05]} />
+        {/* Upper arm */}
+        <mesh position={[0, -0.09, 0.11]} rotation={[-0.50, 0, -0.10]}>
+          <boxGeometry args={[0.05, 0.24, 0.05]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
-        <mesh position={[-0.02, -0.19, 0.22]} rotation={[-1.2, 0, 0]}>
-          <boxGeometry args={[0.06, 0.16, 0.04]} />
+        {/* Forearm & Hands reaching over the keys */}
+        <mesh position={[-0.03, -0.19, 0.29]} rotation={[-1.02, 0, 0.05]}>
+          <boxGeometry args={[0.06, 0.22, 0.04]} />
           <meshStandardMaterial color="#1e293b" roughness={0.5} />
         </mesh>
       </group>
@@ -227,6 +250,59 @@ function DeskRobot({ position, onClick }: { position: [number, number, number]; 
     </group>
   );
 }
+
+
+function RealMouse({ 
+  position, 
+  rotation = [0, Math.PI - 0.22, 0] 
+}: { 
+  position: [number, number, number];
+  rotation?: [number, number, number];
+}) {
+  const { scene } = useGLTF("/models/mouse.glb");
+
+  const { clonedScene, finalScale } = useMemo(() => {
+    const clone = scene.clone(true);
+
+    clone.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        if (mesh.material) {
+          const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+          mat.roughness = 0.4;
+          mat.metalness = 0.1;
+          mesh.material = mat;
+        }
+      }
+    });
+
+    clone.position.set(0, 0, 0);
+    clone.rotation.set(0, 0, 0);
+    clone.scale.set(1, 1, 1);
+    clone.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    // Center pivot and put bottom on surface
+    clone.position.set(-center.x, -box.min.y, -center.z);
+
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const s = maxDim > 0 ? 0.55 / maxDim : 1;
+
+    return { clonedScene: clone, finalScale: s };
+  }, [scene]);
+
+  return (
+    <group position={position} rotation={rotation} scale={finalScale}>
+      <primitive object={clonedScene} />
+    </group>
+  );
+}
+
 
 function DrivingCar({
   zLane,
@@ -450,6 +526,52 @@ function getColorForAtlasMesh(name: string, origColor?: THREE.Color): THREE.Colo
   return new THREE.Color("#d6cfc9");
 }
 
+function RealDesk({ position, rotation }: { position: [number, number, number]; rotation?: [number, number, number] }) {
+  const { scene } = useGLTF("/models/desk.glb");
+
+  const { clonedScene, finalScale } = useMemo(() => {
+    const clone = scene.clone(true);
+
+    clone.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        if (mesh.material) {
+          const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+          mat.roughness = 0.5;
+          mat.metalness = 0.1;
+          mesh.material = mat;
+        }
+      }
+    });
+
+    clone.position.set(0, 0, 0);
+    clone.rotation.set(0, 0, 0);
+    clone.scale.set(1, 1, 1);
+    clone.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    // Center pivot horizontally and put bottom on floor
+    clone.position.set(-center.x, -box.min.y, -center.z);
+
+    // Scale the drawer unit cleanly to fit under the desk height
+    const maxDim = Math.max(size.x, size.z);
+    const s = maxDim > 0 ? 4 / maxDim : 1;
+
+    return { clonedScene: clone, finalScale: s };
+  }, [scene]);
+
+  return (
+    <group position={position} rotation={rotation || [0, 0, 0]} scale={finalScale}>
+      <primitive object={clonedScene} />
+    </group>
+  );
+}
+
 function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void }) {
   const { scene } = useGLTF("/models/room-lit.glb");
   const gl = useThree((state) => state.gl);
@@ -467,6 +589,8 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
     roomMinZ: number;
     roomMaxX: number;
     groundY: number;
+    padCenter: [number, number, number];
+    deskPos: [number, number, number]; // <-- add this line
   } | null>(null);
 
   useEffect(() => {
@@ -500,6 +624,9 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
       experience: new THREE.Box3(),
       homelab: new THREE.Box3(),
       music: new THREE.Box3(),
+      pad: new THREE.Box3(),
+      shelf: new THREE.Box3(),
+      desk: new THREE.Box3(),
     };
     let beanbagTop: [number, number, number] = [-1.75, 0.42, -0.35];
 
@@ -508,6 +635,28 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
         const mesh = child as THREE.Mesh;
         const geom = mesh.geometry;
         const origMat = mesh.material as THREE.MeshStandardMaterial;
+
+        const lower = mesh.name.toLowerCase();
+
+        // Hide the baked black keyboard/pad placeholder from room-lit
+        // Hide the baked black placeholder mesh from room-lit
+        if (
+          lower.includes("keyboard") || 
+          lower.includes("keys") ||
+          lower.includes("pad") ||
+          lower.includes("deskmat") ||
+          lower.includes("mouse") ||
+          (mesh.name.startsWith("projects") && mesh.name.includes("~"))
+        ) {
+          // If it's the black pad/keyboard silhouette, make it invisible
+          if (origMat?.color?.getHexString() === "000000" || lower.includes("keyboard")) {
+            mesh.visible = false;
+          }
+        }
+
+        if (lower.includes("pad") || lower.includes("mat")) {
+          boxes.pad.expandByObject(mesh);
+        }
 
         if (mesh.name.includes("~ground")) groundBox.expandByObject(mesh);
         if (mesh.name.startsWith("projects")) boxes.projects.expandByObject(mesh);
@@ -559,8 +708,19 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
 
     const projCenter = boxes.projects.getCenter(new THREE.Vector3());
     const groundY = groundBox.isEmpty() ? 0 : groundBox.max.y;
-    // Bottom of the monitor stand sits directly on the desk surface!
     const deskSurfaceY = boxes.projects.isEmpty() ? groundY + 0.95 : boxes.projects.min.y;
+
+    // Exact placement: kept identical to your working keyboard position
+    const computedPadCenter: [number, number, number] = [
+      projCenter.x - 0., 
+      deskSurfaceY + 0.055, 
+      projCenter.z - 1.06
+    ];
+
+    // Compute the exact floor position for desk.glb
+    const deskBox = boxes.desk.isEmpty() ? boxes.projects : boxes.desk;
+    const deskCenter = deskBox.getCenter(new THREE.Vector3());
+    const deskPos: [number, number, number] = [deskCenter.x, groundY, deskCenter.z];
 
     setAnchors({
       projects: getTopCenter(boxes.projects, 0.18),
@@ -575,6 +735,8 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
       roomMinZ: roomBox.min.z,
       roomMaxX: roomBox.max.x,
       groundY,
+      padCenter: computedPadCenter,
+      deskPos, // <-- Added desk position
     });
   }, [scene, lightmap]);
 
@@ -601,10 +763,26 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
           </Text>
 
           <PegboardBadges box={anchors.experienceBox} />
+          {/* Drawer pedestal (desk.glb) tucked cleanly under the right side of the desk */}
+          <RealDesk
+            position={[
+              anchors.projectsCenter[0] - 0.85,
+              anchors.groundY,
+              anchors.projectsCenter[2] - 0.25,
+            ]}
+            rotation={[0, -Math.PI / 2, 0]}
+          />
+          {/* Real keyboard placed automatically on computed pad center */}
+          <RealKeyboard position={anchors.padCenter} />
 
-          {/* REAL keyboard.glb placed directly on the desk surface (bottom of monitor stand) */}
-          <RealKeyboard
-            position={[anchors.projectsCenter[0] + 0.0, anchors.deskSurfaceY + 0.01, anchors.projectsCenter[2] - 1.05]}
+          {/* Real mouse lowered flush to the desk pad surface to cover the pink base */}
+          <RealMouse
+            position={[
+              anchors.padCenter[0] + 1.10,
+              anchors.deskSurfaceY + 0.012,
+              anchors.padCenter[2] + 0.00,
+            ]}
+            rotation={[0, Math.PI + 0.26, 0]}
           />
 
           <DeskRobot
@@ -625,7 +803,7 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
             color="#10b981"
             onClick={() => onSelectView("about")}
           />
-          <DiamondMarker position={anchors.homelab} color="#38bdf8" onClick={() => onSelectView("experience")} />
+          <DiamondMarker position={anchors.homelab} color="#38bdf8" onClick={() => onSelectView("homelab")} />
           <DiamondMarker position={anchors.music} color="#10b981" onClick={() => onSelectView("contact")} />
         </>
       )}
@@ -744,3 +922,5 @@ useGLTF.preload("/models/monstera.glb");
 useGLTF.preload("/models/couch.glb");
 useGLTF.preload("/models/cat.glb");
 useGLTF.preload("/models/street-lamp.glb");
+useGLTF.preload("/models/mouse.glb");
+useGLTF.preload("/models/desk.glb");

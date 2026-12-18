@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import BootScreen from "../components/BootScreen";
 import ScreenOverlay from "../components/ScreenOverlay";
 import { ViewTarget } from "../components/DeskScene";
 import { PORTFOLIO_DATA } from "../data/portfolioData";
-import { Terminal, RotateCcw } from "lucide-react";
+import { useSoundEffects } from "../components/useSoundEffects";
+import { Terminal, RotateCcw, Volume2, VolumeX, Clock } from "lucide-react";
 
-// Dynamically load 3D Canvas without SSR (smooth client-side WebGL)
 const DeskScene = dynamic(() => import("../components/DeskScene"), { ssr: false });
 
 function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -33,23 +33,96 @@ function LinkedinIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 export default function Home() {
   const [booted, setBooted] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [currentView, setCurrentView] = useState<ViewTarget>("overview");
+  const [timeString, setTimeString] = useState<string>("");
+
+  const { playClickSound, playBootChime } = useSoundEffects(soundEnabled);
+
+  // Live Faisalabad, Pakistan (PKT, UTC+5) Clock
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTimeString(
+        now.toLocaleTimeString("en-US", {
+          timeZone: "Asia/Karachi",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        })
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleBootEnter = (sound: boolean) => {
+    setSoundEnabled(sound);
+    setBooted(true);
+    if (sound) {
+      setTimeout(() => playBootChime(), 150);
+    }
+  };
+
+  const handleSelectView = (view: ViewTarget) => {
+    playClickSound();
+    setCurrentView(view);
+  };
+
+  const toggleSound = () => {
+    const nextState = !soundEnabled;
+    setSoundEnabled(nextState);
+    if (nextState) {
+      setTimeout(() => playClickSound(), 50);
+    }
+  };
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#07080b] text-slate-200">
       {/* 1. Terminal Boot Screen */}
-      {!booted && <BootScreen onEnter={() => setBooted(true)} />}
+      {!booted && <BootScreen onEnter={handleBootEnter} />}
 
       {/* 2. Top HUD Navigation */}
-      <header className="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-6 py-4 bg-[#07080b]/80 backdrop-blur-md border-b border-[#1e2436] font-mono text-xs">
-        <div className="flex items-center gap-2">
+      <header className="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3.5 bg-[#07080b]/80 backdrop-blur-md border-b border-[#1e2436] font-mono text-xs">
+        <div className="flex items-center gap-3">
           <Terminal size={15} className="text-emerald-400" />
-          <span className="font-bold text-white tracking-wider">{PORTFOLIO_DATA.name.toUpperCase()}&apos;S DESK</span>
+          <span className="font-bold text-white tracking-wider">
+            {PORTFOLIO_DATA.name.toUpperCase()}&apos;S DESK
+          </span>
           <span className="text-slate-500 hidden sm:inline">| {PORTFOLIO_DATA.location}</span>
         </div>
 
-        {/* Quick Social & PPH Links */}
-        <div className="flex items-center gap-4">
+        {/* Live Clock + Quick Links + Sound Toggle */}
+        <div className="flex items-center gap-3 sm:gap-4">
+          {/* Live Pakistan Clock */}
+          {timeString && (
+            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0d111a] border border-[#1e2436] text-[11px] text-slate-400">
+              <Clock size={12} className="text-emerald-400" />
+              <span>{timeString} PKT</span>
+            </div>
+          )}
+
+          {/* Sound Toggle */}
+          <button
+            onClick={toggleSound}
+            aria-label="Toggle Sound"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0d111a] border border-[#1e2436] hover:border-slate-500 text-slate-300 transition cursor-pointer"
+          >
+            {soundEnabled ? (
+              <>
+                <Volume2 size={13} className="text-emerald-400" />
+                <span className="text-[11px] hidden sm:inline">Sound ON</span>
+              </>
+            ) : (
+              <>
+                <VolumeX size={13} className="text-slate-500" />
+                <span className="text-[11px] hidden sm:inline text-slate-500">Muted</span>
+              </>
+            )}
+          </button>
+
           <a
             href={PORTFOLIO_DATA.socials.github}
             target="_blank"
@@ -82,54 +155,62 @@ export default function Home() {
 
       {/* 3. The 3D Room & Desk */}
       <div className="w-full h-full">
-        <DeskScene currentView={currentView} onSelectView={setCurrentView} />
+        <DeskScene currentView={currentView} onSelectView={handleSelectView} />
       </div>
 
-      {/* 4. Interactive Screen Overlay (Opens when clicking props) */}
-      <ScreenOverlay currentView={currentView} onClose={() => setCurrentView("overview")} />
+      {/* 4. Interactive Screen Overlay */}
+      <ScreenOverlay currentView={currentView} onClose={() => handleSelectView("overview")} />
 
-      {/* 5. Bottom HUD Controls (Awwwards Style) */}
-      <footer className="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 p-1.5 rounded-full bg-[#0d111a]/90 backdrop-blur-md border border-[#1e2436] font-mono text-xs shadow-2xl">
+      {/* 5. Bottom HUD Controls */}
+      <footer className="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 p-1.5 rounded-full bg-[#0d111a]/90 backdrop-blur-md border border-[#1e2436] font-mono text-xs shadow-2xl max-w-[95vw] overflow-x-auto">
         {currentView !== "overview" && (
           <button
-            onClick={() => setCurrentView("overview")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500 text-black font-bold transition hover:bg-emerald-400"
+            onClick={() => handleSelectView("overview")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500 text-black font-bold transition hover:bg-emerald-400 cursor-pointer shrink-0"
           >
             <RotateCcw size={13} />
             <span>Overview</span>
           </button>
         )}
         <button
-          onClick={() => setCurrentView("projects")}
-          className={`px-3 py-1.5 rounded-full transition ${
+          onClick={() => handleSelectView("projects")}
+          className={`px-3 py-1.5 rounded-full transition cursor-pointer shrink-0 ${
             currentView === "projects" ? "bg-[#1e293b] text-emerald-400 font-bold" : "text-slate-400 hover:text-white"
           }`}
         >
           01 Projects
         </button>
         <button
-          onClick={() => setCurrentView("experience")}
-          className={`px-3 py-1.5 rounded-full transition ${
+          onClick={() => handleSelectView("experience")}
+          className={`px-3 py-1.5 rounded-full transition cursor-pointer shrink-0 ${
             currentView === "experience" ? "bg-[#1e293b] text-sky-400 font-bold" : "text-slate-400 hover:text-white"
           }`}
         >
           02 Experience
         </button>
         <button
-          onClick={() => setCurrentView("about")}
-          className={`px-3 py-1.5 rounded-full transition ${
+          onClick={() => handleSelectView("homelab")}
+          className={`px-3 py-1.5 rounded-full transition cursor-pointer shrink-0 ${
+            currentView === "homelab" ? "bg-[#1e293b] text-amber-400 font-bold" : "text-slate-400 hover:text-white"
+          }`}
+        >
+          03 Homelab
+        </button>
+        <button
+          onClick={() => handleSelectView("about")}
+          className={`px-3 py-1.5 rounded-full transition cursor-pointer shrink-0 ${
             currentView === "about" ? "bg-[#1e293b] text-emerald-400 font-bold" : "text-slate-400 hover:text-white"
           }`}
         >
-          03 About
+          04 About
         </button>
         <button
-          onClick={() => setCurrentView("contact")}
-          className={`px-3 py-1.5 rounded-full transition ${
+          onClick={() => handleSelectView("contact")}
+          className={`px-3 py-1.5 rounded-full transition cursor-pointer shrink-0 ${
             currentView === "contact" ? "bg-[#1e293b] text-emerald-400 font-bold" : "text-slate-400 hover:text-white"
           }`}
         >
-          04 Contact
+          05 Contact
         </button>
       </footer>
     </main>
