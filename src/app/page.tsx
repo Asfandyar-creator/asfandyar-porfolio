@@ -36,8 +36,9 @@ export default function Home() {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [currentView, setCurrentView] = useState<ViewTarget>("overview");
   const [timeString, setTimeString] = useState<string>("");
+  const [showAudioMenu, setShowAudioMenu] = useState(false);
 
-  const { playClickSound, playBootChime } = useSoundEffects(soundEnabled);
+  const { playClickSound, playBootChime, volume, setVolume } = useSoundEffects(soundEnabled);
 
   // Live Faisalabad, Pakistan (PKT, UTC+5) Clock
   useEffect(() => {
@@ -57,6 +58,15 @@ export default function Home() {
     const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
   }, []);
+
+  // Close audio dropdown menu on click outside
+  useEffect(() => {
+    const handleOutsideClick = () => setShowAudioMenu(false);
+    if (showAudioMenu) {
+      window.addEventListener("click", handleOutsideClick);
+    }
+    return () => window.removeEventListener("click", handleOutsideClick);
+  }, [showAudioMenu]);
 
   const handleBootEnter = (sound: boolean) => {
     setSoundEnabled(sound);
@@ -94,7 +104,7 @@ export default function Home() {
           <span className="text-slate-500 hidden sm:inline">| {PORTFOLIO_DATA.location}</span>
         </div>
 
-        {/* Live Clock + Quick Links + Sound Toggle */}
+        {/* Live Clock + Quick Links + Sound Toggle & Controller */}
         <div className="flex items-center gap-3 sm:gap-4">
           {/* Live Pakistan Clock */}
           {timeString && (
@@ -104,30 +114,76 @@ export default function Home() {
             </div>
           )}
 
-          {/* Sound Toggle with Live Music Visualizer */}
-          <button
-            onClick={toggleSound}
-            aria-label="Toggle Sound"
-            className="flex items-center gap-2 px-2.5 py-1 rounded bg-[#0d111a] border border-[#1e2436] hover:border-slate-500 text-slate-300 transition cursor-pointer"
-          >
-            {soundEnabled ? (
-              <>
-                <Volume2 size={13} className="text-emerald-400" />
-                <span className="text-[11px] hidden sm:inline text-emerald-400 font-medium">Sound ON</span>
-                {/* Tiny Live Audio Bars */}
-                <div className="flex items-end gap-0.5 h-3">
-                  <span className="w-0.5 h-3 bg-emerald-400 animate-pulse" />
-                  <span className="w-0.5 h-2 bg-emerald-400 animate-pulse delay-75" />
-                  <span className="w-0.5 h-3.5 bg-emerald-400 animate-pulse delay-150" />
+          {/* Split Audio Controller: Toggle on Left, Volume Menu on Bars */}
+          <div className="relative">
+            <div className="flex items-center rounded bg-[#0d111a] border border-[#1e2436] hover:border-slate-500 transition">
+              {/* Left Button: Mute / Unmute Toggle */}
+              <button
+                onClick={toggleSound}
+                aria-label="Toggle Sound"
+                className="flex items-center gap-1.5 px-2.5 py-1 text-slate-300 hover:text-white transition cursor-pointer"
+              >
+                {soundEnabled ? (
+                  <>
+                    <Volume2 size={13} className="text-emerald-400" />
+                    <span className="text-[11px] hidden sm:inline text-emerald-400 font-medium">Sound ON</span>
+                  </>
+                ) : (
+                  <>
+                    <VolumeX size={13} className="text-slate-500" />
+                    <span className="text-[11px] hidden sm:inline text-slate-500">Muted</span>
+                  </>
+                )}
+              </button>
+
+              {/* Subtle Divider */}
+              <span className="w-px h-3.5 bg-[#1e2436]" />
+
+              {/* Right Button: Click bars to open/close volume slider */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowAudioMenu((prev) => !prev);
+                }}
+                title="Adjust Volume"
+                className="flex items-end gap-0.5 px-2 py-1.5 hover:bg-[#131722] rounded-r cursor-pointer"
+              >
+                <span className={`w-0.5 h-2.5 rounded-full ${soundEnabled ? "bg-emerald-400 animate-pulse" : "bg-slate-600"}`} />
+                <span className={`w-0.5 h-1.5 rounded-full ${soundEnabled ? "bg-emerald-400 animate-pulse delay-75" : "bg-slate-600"}`} />
+                <span className={`w-0.5 h-3.5 rounded-full ${soundEnabled ? "bg-emerald-400 animate-pulse delay-150" : "bg-slate-600"}`} />
+              </button>
+            </div>
+
+            {/* Interactive Volume Popover Dropdown */}
+            {showAudioMenu && (
+              <div 
+                onClick={(e) => e.stopPropagation()}
+                className="absolute right-0 top-full mt-2 w-52 p-3 bg-[#0d111a]/95 backdrop-blur-md border border-[#1e2436] rounded-lg shadow-2xl z-50 font-mono text-xs space-y-2.5"
+              >
+                <div className="flex items-center justify-between text-slate-400">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Master Volume</span>
+                  <span className="text-[10px] text-slate-300">{Math.round(volume * 100)}%</span>
                 </div>
-              </>
-            ) : (
-              <>
-                <VolumeX size={13} className="text-slate-500" />
-                <span className="text-[11px] hidden sm:inline text-slate-500">Muted</span>
-              </>
+
+                {/* Volume Slider Bar */}
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={volume}
+                  onChange={(e) => setVolume(parseFloat(e.target.value))}
+                  className="w-full h-1.5 bg-[#1e2436] rounded-lg appearance-none cursor-pointer accent-emerald-400"
+                />
+
+                <div className="pt-2 border-t border-[#1e2436]/60 flex items-center gap-2 text-[10px]">
+                <span className="text-emerald-400">♪</span>
+                <span className="text-slate-400 font-medium">Track:</span>
+                <span className="text-slate-200 truncate font-semibold">Lo-Fi Chill Beat</span>
+              </div>
+              </div>
             )}
-          </button>
+          </div>
 
           <a
             href={PORTFOLIO_DATA.socials.github}

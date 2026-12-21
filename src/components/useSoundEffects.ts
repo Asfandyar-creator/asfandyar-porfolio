@@ -6,6 +6,7 @@ export function useSoundEffects(soundEnabled: boolean) {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const bgMusicRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [volume, setVolumeState] = useState(0.25); // Default 25%
 
   // Initialize AudioContext & Background Music on client
   useEffect(() => {
@@ -18,7 +19,7 @@ export function useSoundEffects(soundEnabled: boolean) {
       if (!bgMusicRef.current) {
         const audio = new Audio("/audio/ambient.mp3");
         audio.loop = true;
-        audio.volume = 0.25; // Gentle background level
+        audio.volume = 0.25;
         bgMusicRef.current = audio;
       }
     }
@@ -48,6 +49,15 @@ export function useSoundEffects(soundEnabled: boolean) {
   const resumeContext = useCallback(async () => {
     if (audioCtxRef.current && audioCtxRef.current.state === "suspended") {
       await audioCtxRef.current.resume();
+    }
+  }, []);
+
+  // Real-time volume controller
+  const setVolume = useCallback((val: number) => {
+    const clamped = Math.max(0, Math.min(1, val));
+    setVolumeState(clamped);
+    if (bgMusicRef.current) {
+      bgMusicRef.current.volume = clamped;
     }
   }, []);
 
@@ -101,16 +111,5 @@ export function useSoundEffects(soundEnabled: boolean) {
     });
   }, [soundEnabled, resumeContext]);
 
-  const toggleMusic = useCallback(() => {
-    if (!bgMusicRef.current) return;
-    if (bgMusicRef.current.paused) {
-      bgMusicRef.current.play();
-      setIsPlaying(true);
-    } else {
-      bgMusicRef.current.pause();
-      setIsPlaying(false);
-    }
-  }, []);
-
-  return { playClickSound, playBootChime, isPlaying, toggleMusic };
+  return { playClickSound, playBootChime, isPlaying, volume, setVolume };
 }
