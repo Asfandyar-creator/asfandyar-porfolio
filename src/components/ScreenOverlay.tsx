@@ -3,7 +3,7 @@
 import React from "react";
 import { ViewTarget } from "./DeskScene";
 import { PORTFOLIO_DATA } from "../data/portfolioData";
-import { X, ExternalLink, Code2, Cpu, User, Mail } from "lucide-react";
+import { X, ExternalLink, Code2, Cpu, User, Mail, Music, Disc3, Play, Pause, Volume2 } from "lucide-react";
 
 interface OverlayProps {
   currentView: ViewTarget;
@@ -167,6 +167,61 @@ export default function ScreenOverlay({ currentView, onClose }: OverlayProps) {
                   Hire on PeoplePerHour
                 </a>
               </div>
+            </div>
+          )}
+          {/* VIEW: MUSIC (NOW PLAYING) */}
+          {currentView === "music" && (
+            <div className="space-y-6 py-2">
+              <div className="flex items-center justify-between border-b border-[#1e2436] pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <Disc3 size={24} className="animate-spin" style={{ animationDuration: "6s" }} />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-emerald-400 tracking-wider">NOW PLAYING</span>
+                    <h3 className="text-base font-bold text-white">Late Night Coding • Lo-Fi Beats</h3>
+                    <p className="text-xs text-slate-400">Chill Synth &amp; Ambient Workstation Mix</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded bg-[#131722] border border-[#1e2436] text-[11px] text-emerald-400">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>320 kbps</span>
+                </div>
+              </div>
+
+              {/* Animated Equalizer Waveform */}
+              <div className="flex items-end justify-center gap-1.5 h-16 bg-[#07080b] p-3 rounded-lg border border-[#1e2436]">
+                {[40, 75, 55, 90, 65, 80, 45, 95, 70, 85, 50, 60, 90, 70, 80, 40].map((h, i) => (
+                  <div
+                    key={i}
+                    className="w-2 bg-gradient-to-t from-emerald-500 to-sky-400 rounded-t-sm animate-pulse"
+                    style={{
+                      height: `${h}%`,
+                      animationDuration: `${0.6 + (i % 5) * 0.2}s`,
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Track Details & Playlist Link */}
+              <div className="p-4 bg-[#07080b] border border-[#1e2436] rounded-lg space-y-2 text-xs">
+                <div className="flex justify-between text-slate-400">
+                  <span>Source:</span>
+                  <span className="text-white font-medium">Local Ambient Lo-Fi Loop</span>
+                </div>
+                <div className="flex justify-between text-slate-400">
+                  <span>Focus State:</span>
+                  <span className="text-emerald-400 font-medium">Deep Work / Flow Mode</span>
+                </div>
+                <div className="flex justify-between text-slate-400">
+                  <span>Atmosphere:</span>
+                  <span className="text-sky-400 font-medium">Faisalabad Nightline Synthetics</span>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-500 text-center">
+                Audio plays continuously in the background. Use the top bar button to mute/unmute anytime.
+              </p>
             </div>
           )}
         </div>

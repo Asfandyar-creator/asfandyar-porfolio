@@ -1,20 +1,49 @@
-// components/useSoundEffects.ts
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
 
 export function useSoundEffects(soundEnabled: boolean) {
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const bgMusicRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
-  // Initialize AudioContext on first user interaction
+  // Initialize AudioContext & Background Music on client
   useEffect(() => {
-    if (typeof window !== "undefined" && !audioCtxRef.current) {
+    if (typeof window !== "undefined") {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
+      if (AudioCtx && !audioCtxRef.current) {
         audioCtxRef.current = new AudioCtx();
       }
+
+      if (!bgMusicRef.current) {
+        const audio = new Audio("/audio/ambient.mp3");
+        audio.loop = true;
+        audio.volume = 0.25; // Gentle background level
+        bgMusicRef.current = audio;
+      }
     }
+
+    return () => {
+      if (bgMusicRef.current) {
+        bgMusicRef.current.pause();
+      }
+    };
   }, []);
+
+  // Sync background music with soundEnabled toggle
+  useEffect(() => {
+    if (!bgMusicRef.current) return;
+
+    if (soundEnabled) {
+      bgMusicRef.current
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch((err) => console.log("Audio autoplay waiting for user interaction:", err));
+    } else {
+      bgMusicRef.current.pause();
+      setIsPlaying(false);
+    }
+  }, [soundEnabled]);
 
   const resumeContext = useCallback(async () => {
     if (audioCtxRef.current && audioCtxRef.current.state === "suspended") {
@@ -22,7 +51,7 @@ export function useSoundEffects(soundEnabled: boolean) {
     }
   }, []);
 
-  // Mechanical switch / terminal keystroke sound
+  // Mechanical keystroke click sound
   const playClickSound = useCallback(() => {
     if (!soundEnabled || !audioCtxRef.current) return;
     resumeContext();
@@ -31,7 +60,6 @@ export function useSoundEffects(soundEnabled: boolean) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    // High subtle click with quick decay
     osc.type = "sine";
     const freq = 600 + Math.random() * 300;
     osc.frequency.setValueAtTime(freq, ctx.currentTime);
@@ -47,13 +75,13 @@ export function useSoundEffects(soundEnabled: boolean) {
     osc.stop(ctx.currentTime + 0.04);
   }, [soundEnabled, resumeContext]);
 
-  // Terminal boot completed chime
+  // Boot completed chime
   const playBootChime = useCallback(() => {
     if (!soundEnabled || !audioCtxRef.current) return;
     resumeContext();
 
     const ctx = audioCtxRef.current;
-    const notes = [440, 554.37, 659.25, 880]; // A4, C#5, E5, A5 chord
+    const notes = [440, 554.37, 659.25, 880];
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -73,5 +101,16 @@ export function useSoundEffects(soundEnabled: boolean) {
     });
   }, [soundEnabled, resumeContext]);
 
-  return { playClickSound, playBootChime };
+  const toggleMusic = useCallback(() => {
+    if (!bgMusicRef.current) return;
+    if (bgMusicRef.current.paused) {
+      bgMusicRef.current.play();
+      setIsPlaying(true);
+    } else {
+      bgMusicRef.current.pause();
+      setIsPlaying(false);
+    }
+  }, []);
+
+  return { playClickSound, playBootChime, isPlaying, toggleMusic };
 }

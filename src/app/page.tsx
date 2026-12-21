@@ -104,16 +104,22 @@ export default function Home() {
             </div>
           )}
 
-          {/* Sound Toggle */}
+          {/* Sound Toggle with Live Music Visualizer */}
           <button
             onClick={toggleSound}
             aria-label="Toggle Sound"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0d111a] border border-[#1e2436] hover:border-slate-500 text-slate-300 transition cursor-pointer"
+            className="flex items-center gap-2 px-2.5 py-1 rounded bg-[#0d111a] border border-[#1e2436] hover:border-slate-500 text-slate-300 transition cursor-pointer"
           >
             {soundEnabled ? (
               <>
                 <Volume2 size={13} className="text-emerald-400" />
-                <span className="text-[11px] hidden sm:inline">Sound ON</span>
+                <span className="text-[11px] hidden sm:inline text-emerald-400 font-medium">Sound ON</span>
+                {/* Tiny Live Audio Bars */}
+                <div className="flex items-end gap-0.5 h-3">
+                  <span className="w-0.5 h-3 bg-emerald-400 animate-pulse" />
+                  <span className="w-0.5 h-2 bg-emerald-400 animate-pulse delay-75" />
+                  <span className="w-0.5 h-3.5 bg-emerald-400 animate-pulse delay-150" />
+                </div>
               </>
             ) : (
               <>
