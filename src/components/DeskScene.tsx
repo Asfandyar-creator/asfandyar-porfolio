@@ -15,12 +15,12 @@ interface SceneProps {
 }
 
 const CAMERA_POSITIONS: Record<ViewTarget, { pos: [number, number, number]; lookAt: [number, number, number] }> = {
-  overview: { pos: [-0.45, 1.65, 2.75], lookAt: [0.5, 1.1, -0.45] },
+  overview: { pos: [-4.8, 4.2, 6.2], lookAt: [0.3, 1.1, -0.45] },
   projects: { pos: [-0.45, 1.4, 1.35], lookAt: [-0.45, 1.32, 0.1] },
   about: { pos: [0.25, 1.62, 1.45], lookAt: [0.28, 1.35, -0.15] },
   experience: { pos: [1.5, 1.95, 1.35], lookAt: [1.5, 1.82, -0.6] },
   homelab: { pos: [1.8, 1.45, 0.9], lookAt: [1.8, 1.1, -0.3] },
-   music: { pos: [0.75, 1.45, 0.65], lookAt: [0.75, 1.15, -0.95] },
+  music: { pos: [0.75, 1.45, 0.65], lookAt: [0.75, 1.15, -0.95] },
   contact: { pos: [0.2, 1.28, 1.15], lookAt: [0.2, 0.95, 0.35] },
 };
 
@@ -904,7 +904,7 @@ export default function DeskScene({ currentView, onSelectView }: SceneProps) {
   return (
     <div className="w-full h-full cursor-grab active:cursor-grabbing">
       <Canvas
-        camera={{ position: [-0.45, 1.65, 2.75], fov: 44 }}
+        camera={{ position: [-4.8, 4.2, 6.2], fov: 44 }}
         gl={{
           antialias: true,
           outputColorSpace: THREE.SRGBColorSpace,
@@ -926,12 +926,18 @@ export default function DeskScene({ currentView, onSelectView }: SceneProps) {
 
         <OrbitControls
           makeDefault
-          target={[0.5, 1.1, -0.45]}
+          target={[0.3, 1.1, -0.45]}
           enableZoom={true}
-          enablePan={true}
+          enablePan={false}
           enableRotate={true}
+          enableDamping={true}
+          dampingFactor={0.05}
           minDistance={1.5}
-          maxDistance={12}
+          maxDistance={9.5}
+          minPolarAngle={0.25}
+          maxPolarAngle={Math.PI / 2 - 0.08}
+          minAzimuthAngle={-Math.PI / 2.2}
+          maxAzimuthAngle={Math.PI / 2.2}
         />
       </Canvas>
     </div>
