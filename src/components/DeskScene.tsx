@@ -902,7 +902,7 @@ function RoomProps() {
 
 export default function DeskScene({ currentView, onSelectView }: SceneProps) {
   return (
-    <div className="w-full h-full cursor-grab active:cursor-grabbing">
+    <div className="w-full h-full">
       <Canvas
         camera={{ position: [-4.8, 4.2, 6.2], fov: 44 }}
         gl={{

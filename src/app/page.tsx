@@ -8,6 +8,7 @@ import { ViewTarget } from "../components/DeskScene";
 import { PORTFOLIO_DATA } from "../data/portfolioData";
 import { useSoundEffects } from "../components/useSoundEffects";
 import { Terminal, RotateCcw, Volume2, VolumeX, Clock } from "lucide-react";
+import CustomCursor from "../components/CustomCursor";
 
 const DeskScene = dynamic(() => import("../components/DeskScene"), { ssr: false });
 
@@ -91,6 +92,7 @@ export default function Home() {
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#07080b] text-slate-200">
+      <CustomCursor />
       {/* 1. Terminal Boot Screen */}
       {!booted && <BootScreen onEnter={handleBootEnter} />}
 
