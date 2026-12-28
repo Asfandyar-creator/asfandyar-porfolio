@@ -34,6 +34,8 @@ function CameraRig({
   const controls = useThree((state) => state.controls) as unknown as {
     target: THREE.Vector3;
     update: () => void;
+    addEventListener: (event: string, cb: () => void) => void;
+    removeEventListener: (event: string, cb: () => void) => void;
   } | null;
 
   const isTransitioningOverview = useRef(false);
@@ -46,26 +48,43 @@ function CameraRig({
     prevView.current = view;
   }, [view]);
 
+  // Immediately stop pulling the camera the instant the user drags or scrolls!
+  useEffect(() => {
+    const cancelTransition = () => {
+      isTransitioningOverview.current = false;
+    };
+
+    if (controls) {
+      controls.addEventListener("start", cancelTransition);
+    }
+    window.addEventListener("wheel", cancelTransition, { passive: true });
+
+    return () => {
+      if (controls) {
+        controls.removeEventListener("start", cancelTransition);
+      }
+      window.removeEventListener("wheel", cancelTransition);
+    };
+  }, [controls]);
+
   useFrame((state, delta) => {
     const target = dynamicTargets[view];
     if (!target) return;
 
     if (view !== "overview") {
-      // Smoothly glide camera & OrbitControls target to the exact 3D object
       easing.damp3(state.camera.position, target.pos, 0.35, delta);
       if (controls) {
         easing.damp3(controls.target, target.lookAt, 0.35, delta);
         controls.update();
       }
     } else if (isTransitioningOverview.current) {
-      // Smoothly glide back to Overview, then release control to user mouse
       easing.damp3(state.camera.position, target.pos, 0.35, delta);
       if (controls) {
         easing.damp3(controls.target, target.lookAt, 0.35, delta);
         controls.update();
       }
       const dist = state.camera.position.distanceTo(new THREE.Vector3(...target.pos));
-      if (dist < 0.08) {
+      if (dist < 0.2) {
         isTransitioningOverview.current = false;
       }
     }
@@ -1177,7 +1196,11 @@ function BakedRoom({
     const homelabCenter = boxes.homelab.getCenter(new THREE.Vector3());
     const musicCenter = boxes.music.getCenter(new THREE.Vector3());
     const robotLookAt: [number, number, number] = [projCenter.x, projCenter.y - 0.15, projCenter.z - 2.20];
-    const phonePos: [number, number, number] = [projCenter.x - 0.72, deskSurfaceY + 0.01, projCenter.z - 0.65];
+    const phonePos: [number, number, number] = [
+      projCenter.x + 2,
+      deskSurfaceY + 0.05,
+      projCenter.z - 0.80,
+    ];
 
     onAnchorsReady({
       overview: { pos: [-4.8, 4.2, 6.2], lookAt: [0.3, 1.1, -0.45] },
@@ -1202,7 +1225,7 @@ function BakedRoom({
         lookAt: robotLookAt,
       },
       contact: {
-        pos: [phonePos[0] - 0.15, phonePos[1] + 0.55, phonePos[2] + 0.45],
+        pos: [phonePos[0] + 0.35, phonePos[1] + 0.75, phonePos[2] + 0.55],
         lookAt: phonePos,
       },
     });
@@ -1296,7 +1319,7 @@ function BakedRoom({
           <DiamondMarker position={anchors.projects} color="#10b981" onClick={() => onSelectView("projects")} />
           <DiamondMarker position={anchors.experienceTop} color="#10b981" onClick={() => onSelectView("experience")} />
           <DiamondMarker
-            position={[anchors.projectsCenter[0] + 0.0, anchors.projectsCenter[1] + 0.45, anchors.projectsCenter[2] - 2.20]}
+            position={[anchors.projectsCenter[0] + 0.0, anchors.projectsCenter[1] + 0.80, anchors.projectsCenter[2] - 2.20]}
             color="#10b981"
             onClick={() => onSelectView("about")}
           />

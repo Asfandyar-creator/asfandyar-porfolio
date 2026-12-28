@@ -98,7 +98,7 @@ export default function ScreenOverlay({ currentView, onClose }: OverlayProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 md:p-8 bg-black/60 backdrop-blur-sm animate-fade-in pointer-events-auto">
+    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 md:p-8 bg-black/30 backdrop-blur-[2px] animate-fade-in pointer-events-auto">
       <div className="relative w-full max-w-3xl max-h-[85vh] flex flex-col bg-[#0b0e17] border border-[#1e2436] rounded-xl shadow-2xl overflow-hidden font-mono text-slate-300">
         {/* Terminal Window Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-[#07080b] border-b border-[#1e2436]">
