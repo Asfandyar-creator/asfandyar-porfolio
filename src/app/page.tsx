@@ -7,7 +7,7 @@ import ScreenOverlay from "../components/ScreenOverlay";
 import { ViewTarget } from "../components/DeskScene";
 import { PORTFOLIO_DATA } from "../data/portfolioData";
 import { useSoundEffects } from "../components/useSoundEffects";
-import { Terminal, RotateCcw, Volume2, VolumeX, Clock } from "lucide-react";
+import { Terminal, RotateCcw, Volume2, VolumeX, Clock, Mouse } from "lucide-react";
 import CustomCursor from "../components/CustomCursor";
 
 const DeskScene = dynamic(() => import("../components/DeskScene"), { ssr: false });
@@ -38,6 +38,7 @@ export default function Home() {
   const [currentView, setCurrentView] = useState<ViewTarget>("overview");
   const [timeString, setTimeString] = useState<string>("");
   const [showAudioMenu, setShowAudioMenu] = useState(false);
+  const [showDragHint, setShowDragHint] = useState(false);
 
   const { playClickSound, playBootChime, volume, setVolume } = useSoundEffects(soundEnabled);
 
@@ -72,10 +73,25 @@ export default function Home() {
   const handleBootEnter = (sound: boolean) => {
     setSoundEnabled(sound);
     setBooted(true);
+    setShowDragHint(true);
     if (sound) {
       setTimeout(() => playBootChime(), 150);
     }
   };
+
+  // Auto-hide the "Drag to Orbit" hint after 5 seconds or on first interaction
+  useEffect(() => {
+    if (!showDragHint) return;
+
+    const timer = setTimeout(() => setShowDragHint(false), 5000);
+    const hideOnInteract = () => setShowDragHint(false);
+
+    window.addEventListener("pointerdown", hideOnInteract, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", hideOnInteract);
+    };
+  }, [showDragHint]);
 
   const handleSelectView = (view: ViewTarget) => {
     playClickSound();
@@ -224,6 +240,26 @@ export default function Home() {
 
       {/* 4. Interactive Screen Overlay */}
       <ScreenOverlay currentView={currentView} onClose={() => handleSelectView("overview")} />
+
+      {/* 4.5 Temporary "Drag to Look Around" Onboarding Hint */}
+      {booted && currentView === "overview" && (
+        <div
+          className={`fixed bottom-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-500 ${
+            showDragHint ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+          }`}
+        >
+          <div className="flex flex-col items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0d111a]/85 backdrop-blur-md border border-emerald-500/30 shadow-2xl font-mono">
+            <div className="flex items-center gap-3 text-emerald-400">
+              <span className="text-xs opacity-70 animate-pulse">‹</span>
+              <Mouse size={18} className="animate-bounce" style={{ animationDuration: "2s" }} />
+              <span className="text-xs opacity-70 animate-pulse">›</span>
+            </div>
+            <span className="text-[10px] tracking-[0.2em] text-slate-300 font-semibold uppercase">
+              Drag to Look Around
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* 5. Bottom HUD Controls */}
       <footer className="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 p-1.5 rounded-full bg-[#0d111a]/90 backdrop-blur-md border border-[#1e2436] font-mono text-xs shadow-2xl max-w-[95vw] overflow-x-auto">

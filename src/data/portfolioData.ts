@@ -7,11 +7,11 @@ export const PORTFOLIO_DATA = {
   socials: {
     github: "https://github.com/Asfandyar-creator",
     linkedin: "https://www.linkedin.com/in/asfand-yar-scientist/",
-    pph: "https://www.peopleperhour.com", // You can replace with your direct PPH link later
+    pph: "https://www.peopleperhour.com/freelancer/technology-programming/asfand-yar-python-data-science-ml-ai-nlp-llms-zzqxjqmv", // You can replace with your direct PPH link later
     email: "mailto:asfandyar.creator@gmail.com",
   },
   skills: [
-    "Python", "FastAPI", "OpenAI / GPT-4o", "LangChain", "Streamlit",
+    "Python", "FastAPI", "OpenAI GPT", "LangChain", "Streamlit",
     "YOLOv8", "DeepSORT", "Computer Vision", "SQL Server / PostgreSQL",
     "Docker", "Microservices", "REST APIs"
   ],
@@ -20,7 +20,7 @@ export const PORTFOLIO_DATA = {
       id: "genai-sql",
       title: "GenAI SQL Autonomous Agent",
       badge: "Generative AI & Data",
-      stack: ["Python", "Streamlit", "OpenAI GPT-4o", "LangChain", "MS SQL Server"],
+      stack: ["Python", "Streamlit", "OpenAI GPT", "LangChain", "MS SQL Server"],
       summary: "Conversational memory-aware agent that translates natural language to SQL queries, understands database schemas, and auto-generates dynamic data visualizations.",
       features: [
         "Natural Language to SQL query translation on enterprise database schemas",

@@ -24,15 +24,50 @@ const CAMERA_POSITIONS: Record<ViewTarget, { pos: [number, number, number]; look
   contact: { pos: [0.2, 1.28, 1.15], lookAt: [0.2, 0.95, 0.35] },
 };
 
-function CameraRig({ view }: { view: ViewTarget }) {
-  const target = CAMERA_POSITIONS[view];
-  const lookAtVec = useRef(new THREE.Vector3(...target.lookAt));
+function CameraRig({
+  view,
+  dynamicTargets,
+}: {
+  view: ViewTarget;
+  dynamicTargets: Record<ViewTarget, { pos: [number, number, number]; lookAt: [number, number, number] }>;
+}) {
+  const controls = useThree((state) => state.controls) as unknown as {
+    target: THREE.Vector3;
+    update: () => void;
+  } | null;
+
+  const isTransitioningOverview = useRef(false);
+  const prevView = useRef<ViewTarget>(view);
+
+  useEffect(() => {
+    if (view === "overview" && prevView.current !== "overview") {
+      isTransitioningOverview.current = true;
+    }
+    prevView.current = view;
+  }, [view]);
 
   useFrame((state, delta) => {
+    const target = dynamicTargets[view];
+    if (!target) return;
+
     if (view !== "overview") {
+      // Smoothly glide camera & OrbitControls target to the exact 3D object
       easing.damp3(state.camera.position, target.pos, 0.35, delta);
-      easing.damp3(lookAtVec.current, target.lookAt, 0.35, delta);
-      state.camera.lookAt(lookAtVec.current);
+      if (controls) {
+        easing.damp3(controls.target, target.lookAt, 0.35, delta);
+        controls.update();
+      }
+    } else if (isTransitioningOverview.current) {
+      // Smoothly glide back to Overview, then release control to user mouse
+      easing.damp3(state.camera.position, target.pos, 0.35, delta);
+      if (controls) {
+        easing.damp3(controls.target, target.lookAt, 0.35, delta);
+        controls.update();
+      }
+      const dist = state.camera.position.distanceTo(new THREE.Vector3(...target.pos));
+      if (dist < 0.08) {
+        isTransitioningOverview.current = false;
+      }
     }
   });
 
@@ -65,7 +100,7 @@ function DiamondMarker({
           onClick();
         }}
       >
-        <octahedronGeometry args={[0.06, 0]} />
+        <octahedronGeometry args={[0.10, 0]} />
         <meshBasicMaterial color={color} />
       </mesh>
     </group>
@@ -119,27 +154,294 @@ function RealKeyboard({ position }: { position: [number, number, number] }) {
   );
 }
 
-// Typing Robot sitting in the chair facing the desk with cursor-tracking head & eyes
+// // Typing Robot sitting in the chair facing the desk with cursor-tracking head & eyes
+// function DeskRobot({ position, onClick }: { position: [number, number, number]; onClick: () => void }) {
+//   const headRef = useRef<THREE.Group>(null);
+//   const leftEyeRef = useRef<THREE.Mesh>(null);
+//   const rightEyeRef = useRef<THREE.Mesh>(null);
+//   const leftArmRef = useRef<THREE.Group>(null);
+//   const rightArmRef = useRef<THREE.Group>(null);
+
+//   useFrame((state, delta) => {
+//     const t = state.clock.elapsedTime;
+//     const { x, y } = state.pointer; // Mouse coords (-1 to +1)
+
+//     // 1. Smooth Head Cursor Tracking
+//     if (headRef.current) {
+//       const idleY = 0.52 + Math.sin(t * 2.2) * 0.005;
+//       easing.damp(headRef.current.position, "y", idleY, 0.2, delta);
+
+//       // Positive X: cursor right -> head turns right
+//       const targetRotY = THREE.MathUtils.clamp(x * 0.45, -0.65, 0.65);
+      
+//       // Negative Y: cursor up -> head tilts up
+//       const targetRotX = THREE.MathUtils.clamp(-y * 0.30, -0.35, 0.35);
+
+//       easing.damp(headRef.current.rotation, "y", targetRotY, 0.15, delta);
+//       easing.damp(headRef.current.rotation, "x", targetRotX, 0.15, delta);
+//     }
+
+//     // 2. Eyes darting directly with the cursor
+//     if (leftEyeRef.current && rightEyeRef.current) {
+//       const eyeShiftX = THREE.MathUtils.clamp(x * 0.015, -0.012, 0.012);
+//       const eyeShiftY = THREE.MathUtils.clamp(y * 0.015, -0.012, 0.012);
+
+//       leftEyeRef.current.position.x = -0.06 + eyeShiftX;
+//       leftEyeRef.current.position.y = 0.02 + eyeShiftY;
+
+//       rightEyeRef.current.position.x = 0.06 + eyeShiftX;
+//       rightEyeRef.current.position.y = 0.02 + eyeShiftY;
+//     }
+
+//     // 3. Fast realistic mechanical key-tapping motion right above the keycaps
+//     if (leftArmRef.current && rightArmRef.current) {
+//       leftArmRef.current.rotation.x = -0.42 + Math.sin(t * 14) * 0.045;
+//       rightArmRef.current.rotation.x = -0.42 + Math.cos(t * 14) * 0.045;
+//     }
+//   });
+
+//   return (
+//     <group
+//       position={position}
+//       rotation={[0, 0, 0]}
+//       scale={2.20}
+//       onClick={(e) => {
+//         e.stopPropagation();
+//         onClick();
+//       }}
+//     >
+//       {/* Torso */}
+//       <mesh position={[0, 0.20, 0]}>
+//         <boxGeometry args={[0.3, 0.44, 0.22]} />
+//         <meshStandardMaterial color="#f8fafc" roughness={0.3} metalness={0.1} />
+//       </mesh>
+//       <mesh position={[0, 0.22, 0.115]}>
+//         <boxGeometry args={[0.2, 0.18, 0.01]} />
+//         <meshStandardMaterial color="#1e293b" roughness={0.5} />
+//       </mesh>
+//       <mesh position={[0, 0.22, 0.122]}>
+//         <boxGeometry args={[0.12, 0.02, 0.005]} />
+//         <meshBasicMaterial color="#34d399" />
+//       </mesh>
+
+//       {/* Shoulder Gears */}
+//       <mesh position={[-0.17, 0.34, 0]} rotation={[0, 0, Math.PI / 2]}>
+//         <cylinderGeometry args={[0.08, 0.08, 0.04, 16]} />
+//         <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.2} />
+//       </mesh>
+//       <mesh position={[0.17, 0.34, 0]} rotation={[0, 0, Math.PI / 2]}>
+//         <cylinderGeometry args={[0.08, 0.08, 0.04, 16]} />
+//         <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.2} />
+//       </mesh>
+
+//       {/* Left Arm reaching forward directly onto the keycaps */}
+//       <group ref={leftArmRef} position={[-0.19, 0.32, 0]}>
+//         {/* Upper arm */}
+//         <mesh position={[0, -0.09, 0.11]} rotation={[-0.50, 0, 0.10]}>
+//           <boxGeometry args={[0.05, 0.24, 0.05]} />
+//           <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+//         </mesh>
+//         {/* Forearm & Hands reaching over the keys */}
+//         <mesh position={[0.03, -0.19, 0.29]} rotation={[-1.02, 0, -0.05]}>
+//           <boxGeometry args={[0.06, 0.22, 0.04]} />
+//           <meshStandardMaterial color="#1e293b" roughness={0.5} />
+//         </mesh>
+//       </group>
+
+//       {/* Right Arm reaching forward directly onto the keycaps */}
+//       <group ref={rightArmRef} position={[0.19, 0.32, 0]}>
+//         {/* Upper arm */}
+//         <mesh position={[0, -0.09, 0.11]} rotation={[-0.50, 0, -0.10]}>
+//           <boxGeometry args={[0.05, 0.24, 0.05]} />
+//           <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+//         </mesh>
+//         {/* Forearm & Hands reaching over the keys */}
+//         <mesh position={[-0.03, -0.19, 0.29]} rotation={[-1.02, 0, 0.05]}>
+//           <boxGeometry args={[0.06, 0.22, 0.04]} />
+//           <meshStandardMaterial color="#1e293b" roughness={0.5} />
+//         </mesh>
+//       </group>
+
+//       {/* Head with dynamic cursor-tracking */}
+//       <group ref={headRef} position={[0, 0.52, 0]} scale={1.15}>
+//         <mesh>
+//           <boxGeometry args={[0.34, 0.26, 0.26]} />
+//           <meshStandardMaterial color="#ffffff" roughness={0.2} metalness={0.1} />
+//         </mesh>
+//         {/* Screen Face */}
+//         <mesh position={[0, 0, 0.132]}>
+//           <planeGeometry args={[0.26, 0.18]} />
+//           <meshBasicMaterial color="#0f172a" />
+//         </mesh>
+        
+//         {/* Left Glowing Eye (Ref-tracked) */}
+//         <mesh ref={leftEyeRef} position={[-0.06, 0.02, 0.135]}>
+//           <planeGeometry args={[0.04, 0.045]} />
+//           <meshBasicMaterial color="#34d399" />
+//         </mesh>
+        
+//         {/* Right Glowing Eye (Ref-tracked) */}
+//         <mesh ref={rightEyeRef} position={[0.06, 0.02, 0.135]}>
+//           <planeGeometry args={[0.04, 0.045]} />
+//           <meshBasicMaterial color="#34d399" />
+//         </mesh>
+        
+//         {/* Smile */}
+//         <mesh position={[0, -0.04, 0.135]}>
+//           <planeGeometry args={[0.07, 0.015]} />
+//           <meshBasicMaterial color="#34d399" />
+//         </mesh>
+
+//         {/* Ear Boltes */}
+//         <mesh position={[-0.18, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+//           <cylinderGeometry args={[0.055, 0.055, 0.03, 12]} />
+//           <meshStandardMaterial color="#334155" metalness={0.7} />
+//         </mesh>
+//         <mesh position={[0.18, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+//           <cylinderGeometry args={[0.055, 0.055, 0.03, 12]} />
+//           <meshStandardMaterial color="#334155" metalness={0.7} />
+//         </mesh>
+
+//         {/* Antennae */}
+//         <mesh position={[-0.08, 0.18, 0]}>
+//           <cylinderGeometry args={[0.007, 0.007, 0.1]} />
+//           <meshStandardMaterial color="#334155" />
+//         </mesh>
+//         <mesh position={[0.08, 0.18, 0]}>
+//           <cylinderGeometry args={[0.007, 0.007, 0.1]} />
+//           <meshStandardMaterial color="#334155" />
+//         </mesh>
+//         <mesh position={[-0.08, 0.24, 0]}>
+//           <sphereGeometry args={[0.02]} />
+//           <meshBasicMaterial color="#34d399" />
+//         </mesh>
+//         <mesh position={[0.08, 0.24, 0]}>
+//           <sphereGeometry args={[0.02]} />
+//           <meshBasicMaterial color="#34d399" />
+//         </mesh>
+//       </group>
+//     </group>
+//   );
+// }
+
+
+// Helper sub-component for an articulated mechanical robot hand with 4 typing fingers + thumb
+function RobotArm({
+  side,
+  armRef,
+  fingerRefs,
+}: {
+  side: "left" | "right";
+  armRef: React.RefObject<THREE.Group | null>;
+  fingerRefs: React.MutableRefObject<(THREE.Group | null)[]>;
+}) {
+  const isLeft = side === "left";
+  const sign = isLeft ? -1 : 1;
+
+  return (
+    <group ref={armRef} position={[sign * 0.19, 0.32, 0]}>
+      {/* 1. White Upper Arm */}
+      <mesh position={[0, -0.09, 0.08]} rotation={[-0.45, 0, -sign * 0.08]}>
+        <boxGeometry args={[0.05, 0.22, 0.05]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.3} metalness={0.1} />
+      </mesh>
+
+      {/* 2. Dark Metallic Elbow Joint */}
+      <mesh position={[sign * -0.01, -0.18, 0.14]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.032, 0.032, 0.06, 12]} />
+        <meshStandardMaterial color="#334155" metalness={0.7} roughness={0.3} />
+      </mesh>
+
+      {/* 3. Forearm reaching forward */}
+      <mesh position={[sign * -0.02, -0.19, 0.23]} rotation={[-1.25, 0, 0]}>
+        <boxGeometry args={[0.048, 0.18, 0.048]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.3} metalness={0.1} />
+      </mesh>
+
+      {/* 4. Wrist Joint */}
+      <mesh position={[sign * -0.02, -0.21, 0.32]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.024, 0.024, 0.055, 12]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.3} />
+      </mesh>
+
+      {/* 5. Articulated Hand (Palm + 4 Fingers + Thumb) */}
+      {/* <group position={[sign * -0.02, -0.205, 0.365]} rotation={[0.15, 0, 0]}> */}
+      <group position={[sign * -0.02, -0.205, 0.365]} rotation={[0.15, 0, 0]} scale={1.35}>
+        {/* Dark Wrist Cuff */}
+        <mesh position={[0, 0, -0.03]}>
+          <boxGeometry args={[0.065, 0.024, 0.02]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.5} />
+        </mesh>
+
+        {/* White Mechanical Palm */}
+        <mesh position={[0, 0, 0]}>
+          <boxGeometry args={[0.078, 0.02, 0.065]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.25} metalness={0.1} />
+        </mesh>
+
+        {/* 4 Individual Typing Fingers with Dark Knuckles */}
+        {[-0.026, -0.009, 0.009, 0.026].map((xOff, i) => (
+          <group
+            key={i}
+            ref={(el) => {
+              fingerRefs.current[i] = el;
+            }}
+            position={[xOff, 0, 0.034]}
+          >
+            {/* Dark Knuckle Joint */}
+            <mesh>
+              <boxGeometry args={[0.013, 0.016, 0.012]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.5} />
+            </mesh>
+            {/* Finger Segment 1 */}
+            <mesh position={[0, -0.004, 0.018]} rotation={[0.25, 0, 0]}>
+              <boxGeometry args={[0.012, 0.012, 0.028]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+            </mesh>
+            {/* Dark Fingertip Joint */}
+            <mesh position={[0, -0.012, 0.034]} rotation={[0.6, 0, 0]}>
+              <boxGeometry args={[0.011, 0.011, 0.018]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.4} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Angled Thumb on the inner side hovering over Spacebar */}
+        <group position={[-sign * 0.044, -0.004, 0.012]} rotation={[0.2, -sign * 0.45, 0]}>
+          <mesh>
+            <boxGeometry args={[0.014, 0.014, 0.028]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+          </mesh>
+          <mesh position={[0, -0.005, 0.018]} rotation={[0.4, 0, 0]}>
+            <boxGeometry args={[0.012, 0.012, 0.016]} />
+            <meshStandardMaterial color="#1e293b" roughness={0.4} />
+          </mesh>
+        </group>
+      </group>
+    </group>
+  );
+}
+
+// Typing Robot sitting in the chair facing the desk with cursor-tracking head & articulated typing hands
 function DeskRobot({ position, onClick }: { position: [number, number, number]; onClick: () => void }) {
   const headRef = useRef<THREE.Group>(null);
   const leftEyeRef = useRef<THREE.Mesh>(null);
   const rightEyeRef = useRef<THREE.Mesh>(null);
   const leftArmRef = useRef<THREE.Group>(null);
   const rightArmRef = useRef<THREE.Group>(null);
+  const leftFingers = useRef<(THREE.Group | null)[]>([]);
+  const rightFingers = useRef<(THREE.Group | null)[]>([]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const { x, y } = state.pointer; // Mouse coords (-1 to +1)
+    const { x, y } = state.pointer;
 
     // 1. Smooth Head Cursor Tracking
     if (headRef.current) {
-      const idleY = 0.52 + Math.sin(t * 2.2) * 0.005;
+      const idleY = 0.58 + Math.sin(t * 2.2) * 0.005;
       easing.damp(headRef.current.position, "y", idleY, 0.2, delta);
 
-      // Positive X: cursor right -> head turns right
       const targetRotY = THREE.MathUtils.clamp(x * 0.45, -0.65, 0.65);
-      
-      // Negative Y: cursor up -> head tilts up
       const targetRotX = THREE.MathUtils.clamp(-y * 0.30, -0.35, 0.35);
 
       easing.damp(headRef.current.rotation, "y", targetRotY, 0.15, delta);
@@ -158,11 +460,22 @@ function DeskRobot({ position, onClick }: { position: [number, number, number]; 
       rightEyeRef.current.position.y = 0.02 + eyeShiftY;
     }
 
-    // 3. Fast realistic mechanical key-tapping motion right above the keycaps
+    // 3. Subtle forearm hover + individual finger keystroke waves!
     if (leftArmRef.current && rightArmRef.current) {
-      leftArmRef.current.rotation.x = -0.42 + Math.sin(t * 14) * 0.045;
-      rightArmRef.current.rotation.x = -0.42 + Math.cos(t * 14) * 0.045;
+      leftArmRef.current.rotation.x = -0.36 + Math.sin(t * 8) * 0.025;
+      rightArmRef.current.rotation.x = -0.36 + Math.cos(t * 8) * 0.025;
     }
+
+    leftFingers.current.forEach((finger, i) => {
+      if (finger) {
+        finger.rotation.x = 0.1 + Math.max(0, Math.sin(t * 16 + i * 1.4)) * 0.35;
+      }
+    });
+    rightFingers.current.forEach((finger, i) => {
+      if (finger) {
+        finger.rotation.x = 0.1 + Math.max(0, Math.cos(t * 16 + i * 1.7)) * 0.35;
+      }
+    });
   });
 
   return (
@@ -199,32 +512,12 @@ function DeskRobot({ position, onClick }: { position: [number, number, number]; 
         <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.2} />
       </mesh>
 
-      {/* Left Arm reaching forward directly onto the keycaps */}
-      <group ref={leftArmRef} position={[-0.19, 0.32, 0]}>
-        <mesh position={[0, -0.09, 0.11]} rotation={[-0.50, 0, 0.10]}>
-          <boxGeometry args={[0.05, 0.24, 0.05]} />
-          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
-        </mesh>
-        <mesh position={[0.03, -0.19, 0.29]} rotation={[-1.02, 0, -0.05]}>
-          <boxGeometry args={[0.06, 0.22, 0.04]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.5} />
-        </mesh>
-      </group>
-
-      {/* Right Arm reaching forward directly onto the keycaps */}
-      <group ref={rightArmRef} position={[0.19, 0.32, 0]}>
-        <mesh position={[0, -0.09, 0.11]} rotation={[-0.50, 0, -0.10]}>
-          <boxGeometry args={[0.05, 0.24, 0.05]} />
-          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
-        </mesh>
-        <mesh position={[-0.03, -0.19, 0.29]} rotation={[-1.02, 0, 0.05]}>
-          <boxGeometry args={[0.06, 0.22, 0.04]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.5} />
-        </mesh>
-      </group>
+      {/* Articulated Left & Right Arms with Typing Fingers */}
+      <RobotArm side="left" armRef={leftArmRef} fingerRefs={leftFingers} />
+      <RobotArm side="right" armRef={rightArmRef} fingerRefs={rightFingers} />
 
       {/* Head with dynamic cursor-tracking */}
-      <group ref={headRef} position={[0, 0.52, 0]} scale={1.15}>
+      <group ref={headRef} position={[0, 0.58, 0]} scale={1.15}>
         <mesh>
           <boxGeometry args={[0.34, 0.26, 0.26]} />
           <meshStandardMaterial color="#ffffff" roughness={0.2} metalness={0.1} />
@@ -234,26 +527,26 @@ function DeskRobot({ position, onClick }: { position: [number, number, number]; 
           <planeGeometry args={[0.26, 0.18]} />
           <meshBasicMaterial color="#0f172a" />
         </mesh>
-        
+
         {/* Left Glowing Eye (Ref-tracked) */}
         <mesh ref={leftEyeRef} position={[-0.06, 0.02, 0.135]}>
           <planeGeometry args={[0.04, 0.045]} />
           <meshBasicMaterial color="#34d399" />
         </mesh>
-        
+
         {/* Right Glowing Eye (Ref-tracked) */}
         <mesh ref={rightEyeRef} position={[0.06, 0.02, 0.135]}>
           <planeGeometry args={[0.04, 0.045]} />
           <meshBasicMaterial color="#34d399" />
         </mesh>
-        
+
         {/* Smile */}
         <mesh position={[0, -0.04, 0.135]}>
           <planeGeometry args={[0.07, 0.015]} />
           <meshBasicMaterial color="#34d399" />
         </mesh>
 
-        {/* Ear Boltes */}
+        {/* Ear Bolts */}
         <mesh position={[-0.18, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.055, 0.055, 0.03, 12]} />
           <meshStandardMaterial color="#334155" metalness={0.7} />
@@ -284,7 +577,6 @@ function DeskRobot({ position, onClick }: { position: [number, number, number]; 
     </group>
   );
 }
-
 
 function RealMouse({ 
   position, 
@@ -337,6 +629,106 @@ function RealMouse({
   );
 }
 
+
+function RealChair({ position, rotation = [0, 0, 0] }: { position: [number, number, number]; rotation?: [number, number, number] }) {
+  const { scene } = useGLTF("/models/chair.glb");
+
+  const { clonedScene, finalScale } = useMemo(() => {
+    const clone = scene.clone(true);
+
+    clone.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        if (mesh.material) {
+          const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+          mat.roughness = 0.55;
+          mat.metalness = 0.15;
+          mesh.material = mat;
+        }
+      }
+    });
+
+    clone.position.set(0, 0, 0);
+    clone.rotation.set(0, 0, 0);
+    clone.scale.set(1, 1, 1);
+    clone.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    // Center horizontally and put caster wheels flat on floor Y = 0
+    clone.position.set(-center.x, -box.min.y, -center.z);
+
+    // Ergonomic office chair height (~1.15 to 1.25 units)
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const s = maxDim > 0 ? 2.20 / maxDim : 1;
+
+    return { clonedScene: clone, finalScale: s };
+  }, [scene]);
+
+  return (
+    <group position={position} rotation={rotation} scale={finalScale}>
+      <primitive object={clonedScene} />
+    </group>
+  );
+}
+
+// Sleek 3D Smartphone resting on the desk for Contact view
+function DeskPhone({ position, onClick }: { position: [number, number, number]; onClick: () => void }) {
+  const pulseRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state) => {
+    if (pulseRef.current) {
+      const s = 1 + Math.sin(state.clock.elapsedTime * 3) * 0.15;
+      pulseRef.current.scale.set(s, s, 1);
+    }
+  });
+
+  return (
+    <group
+      position={position}
+      rotation={[0, -0.35, 0]}
+      scale={1.45}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+    >
+      {/* Sleek Titanium / Matte Black Phone Body */}
+      <mesh position={[0, 0.008, 0]}>
+        <boxGeometry args={[0.13, 0.016, 0.26]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.25} metalness={0.8} />
+      </mesh>
+
+      {/* Dark OLED Screen */}
+      <mesh position={[0, 0.017, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.115, 0.24]} />
+        <meshBasicMaterial color="#090d16" />
+      </mesh>
+
+      {/* Glowing Emerald Notification Bar on Lock Screen */}
+      <mesh position={[0, 0.0175, -0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.095, 0.032]} />
+        <meshBasicMaterial color="#064e3b" />
+      </mesh>
+
+      {/* Pulsing Emerald Notification Dot */}
+      <mesh ref={pulseRef} position={[-0.032, 0.018, -0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.007, 16]} />
+        <meshBasicMaterial color="#34d399" />
+      </mesh>
+
+      {/* Subtle Bottom Home Indicator */}
+      <mesh position={[0, 0.0175, 0.105]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.045, 0.004]} />
+        <meshBasicMaterial color="#64748b" />
+      </mesh>
+    </group>
+  );
+}
 
 function DrivingCar({
   zLane,
@@ -609,7 +1001,13 @@ function RealDesk({
   );
 }
 
-function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void }) {
+function BakedRoom({
+  onSelectView,
+  onAnchorsReady,
+}: {
+  onSelectView: (view: ViewTarget) => void;
+  onAnchorsReady: (targets: Record<ViewTarget, { pos: [number, number, number]; lookAt: [number, number, number] }>) => void;
+}) {
   const { scene } = useGLTF("/models/room-lit.glb");
   const gl = useThree((state) => state.gl);
   const [lightmap, setLightmap] = useState<THREE.Texture | null>(null);
@@ -675,18 +1073,16 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
 
         const lower = mesh.name.toLowerCase();
 
-        // Hide the baked black keyboard/pad placeholder from room-lit
-        // Hide the baked black placeholder mesh from room-lit
         if (
           lower.includes("keyboard") || 
           lower.includes("keys") ||
           lower.includes("pad") ||
           lower.includes("deskmat") ||
           lower.includes("mouse") ||
+          lower.includes("chair") ||
           (mesh.name.startsWith("projects") && mesh.name.includes("~"))
         ) {
-          // If it's the black pad/keyboard silhouette, make it invisible
-          if (origMat?.color?.getHexString() === "000000" || lower.includes("keyboard")) {
+          if (origMat?.color?.getHexString() === "000000" || lower.includes("keyboard") || lower.includes("chair")) {
             mesh.visible = false;
           }
         }
@@ -715,7 +1111,7 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
 
           mesh.material = new THREE.MeshStandardMaterial({
             vertexColors: !!geom.attributes.color,
-            color: isPureWhite ? new THREE.Color("#d8b4fe") : origMat?.color || new THREE.Color("#e2e8f0"),
+            color: isPureWhite ? new THREE.Color("#e2e8f0") : origMat?.color || new THREE.Color("#e2e8f0"),
             map: origMat?.map || null,
             roughness: 0.75,
             metalness: 0.1,
@@ -775,7 +1171,42 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
       padCenter: computedPadCenter,
       deskPos, // <-- Added desk position
     });
-  }, [scene, lightmap]);
+
+    // Compute exact dynamic camera targets for smooth gliding to each anchor
+    const expCenter = boxes.experience.getCenter(new THREE.Vector3());
+    const homelabCenter = boxes.homelab.getCenter(new THREE.Vector3());
+    const musicCenter = boxes.music.getCenter(new THREE.Vector3());
+    const robotLookAt: [number, number, number] = [projCenter.x, projCenter.y - 0.15, projCenter.z - 2.20];
+    const phonePos: [number, number, number] = [projCenter.x - 0.72, deskSurfaceY + 0.01, projCenter.z - 0.65];
+
+    onAnchorsReady({
+      overview: { pos: [-4.8, 4.2, 6.2], lookAt: [0.3, 1.1, -0.45] },
+      projects: {
+        pos: [projCenter.x - 0.1, projCenter.y + 0.15, projCenter.z + 1.55],
+        lookAt: [projCenter.x, projCenter.y, projCenter.z],
+      },
+      experience: {
+        pos: [expCenter.x, expCenter.y, expCenter.z + 1.6],
+        lookAt: [expCenter.x, expCenter.y, expCenter.z],
+      },
+      homelab: {
+        pos: [homelabCenter.x - 0.4, homelabCenter.y + 0.35, homelabCenter.z + 1.6],
+        lookAt: [homelabCenter.x, homelabCenter.y, homelabCenter.z],
+      },
+      music: {
+        pos: [musicCenter.x - 0.2, musicCenter.y + 0.25, musicCenter.z + 1.4],
+        lookAt: [musicCenter.x, musicCenter.y, musicCenter.z],
+      },
+      about: {
+        pos: [robotLookAt[0] - 0.4, robotLookAt[1] + 0.35, robotLookAt[2] + 1.5],
+        lookAt: robotLookAt,
+      },
+      contact: {
+        pos: [phonePos[0] - 0.15, phonePos[1] + 0.55, phonePos[2] + 0.45],
+        lookAt: phonePos,
+      },
+    });
+  }, [scene, lightmap, onAnchorsReady]);
 
   return (
     <group>
@@ -823,6 +1254,35 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
             rotation={[0, Math.PI + 0.26, 0]}
           />
 
+          {/* Sleek 3D Smartphone resting cleanly on top of the black desk */}
+          <DeskPhone
+            position={[
+              anchors.projectsCenter[0] + 2,
+              anchors.deskSurfaceY + 0.05 ,
+              anchors.projectsCenter[2] - 0.80,
+            ]}
+            onClick={() => onSelectView("contact")}
+          />
+
+          <DiamondMarker
+            position={[
+              anchors.projectsCenter[0] + 2,
+              anchors.deskSurfaceY + 0.3,
+              anchors.projectsCenter[2] - 0.80
+            ]}
+            color="#10b981"
+            onClick={() => onSelectView("contact")}
+          />
+
+          {/* Real 3D Ergonomic Chair placed on the floor directly under the Robot */}
+          <RealChair
+            position={[
+              anchors.projectsCenter[0] + 0.0,
+              anchors.groundY - 0.07,
+              anchors.projectsCenter[2] - 2.17,
+            ]}
+            rotation={[0, Math.PI, 0]}
+          />
           <DeskRobot
             position={[anchors.projectsCenter[0] + 0.0, anchors.projectsCenter[1] - 1.15, anchors.projectsCenter[2] - 2.20]}
             onClick={() => onSelectView("about")}
@@ -834,13 +1294,13 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
           <CouchModel position={[anchors.homelab[0] + 3.1, anchors.groundY, anchors.homelab[2] + 5.2]} />
 
           <DiamondMarker position={anchors.projects} color="#10b981" onClick={() => onSelectView("projects")} />
-          <DiamondMarker position={anchors.experienceTop} color="#38bdf8" onClick={() => onSelectView("experience")} />
+          <DiamondMarker position={anchors.experienceTop} color="#10b981" onClick={() => onSelectView("experience")} />
           <DiamondMarker
             position={[anchors.projectsCenter[0] + 0.0, anchors.projectsCenter[1] + 0.45, anchors.projectsCenter[2] - 2.20]}
             color="#10b981"
             onClick={() => onSelectView("about")}
           />
-          <DiamondMarker position={anchors.homelab} color="#38bdf8" onClick={() => onSelectView("homelab")} />
+          <DiamondMarker position={anchors.homelab} color="#10b981" onClick={() => onSelectView("homelab")} />
           <DiamondMarker position={anchors.music} color="#10b981" onClick={() => onSelectView("music")} />
         </>
       )}
@@ -849,19 +1309,38 @@ function BakedRoom({ onSelectView }: { onSelectView: (view: ViewTarget) => void 
 }
 
 
+// function PlantModel({ position }: { position: [number, number, number] }) {
+//   const { scene } = useGLTF("/models/monstera.glb");
+
+//   useMemo(() => {
+//     scene.position.set(0, 0, 0);
+//     const box = new THREE.Box3().setFromObject(scene);
+//     const center = box.getCenter(new THREE.Vector3());
+//     scene.position.set(-center.x, -box.min.y, -center.z);
+//   }, [scene]);
+
+//   return (
+//     <group position={position} scale={1.35}>
+//       <primitive object={scene} />
+//     </group>
+//   );
+// }
 function PlantModel({ position }: { position: [number, number, number] }) {
   const { scene } = useGLTF("/models/monstera.glb");
 
-  useMemo(() => {
-    scene.position.set(0, 0, 0);
-    const box = new THREE.Box3().setFromObject(scene);
+  const clonedScene = useMemo(() => {
+    const clone = scene.clone(true);
+    clone.position.set(0, 0, 0);
+    clone.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(clone);
     const center = box.getCenter(new THREE.Vector3());
-    scene.position.set(-center.x, -box.min.y, -center.z);
+    clone.position.set(-center.x, -box.min.y, -center.z);
+    return clone;
   }, [scene]);
 
   return (
     <group position={position} scale={1.35}>
-      <primitive object={scene} />
+      <primitive object={clonedScene} />
     </group>
   );
 }
@@ -869,8 +1348,9 @@ function PlantModel({ position }: { position: [number, number, number] }) {
 function CouchModel({ position }: { position: [number, number, number] }) {
   const { scene } = useGLTF("/models/couch.glb");
 
-  useMemo(() => {
-    scene.traverse((child) => {
+  const clonedScene = useMemo(() => {
+    const clone = scene.clone(true);
+    clone.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         const origMat = mesh.material as THREE.MeshStandardMaterial;
@@ -884,14 +1364,17 @@ function CouchModel({ position }: { position: [number, number, number] }) {
       }
     });
 
-    const box = new THREE.Box3().setFromObject(scene);
+    clone.position.set(0, 0, 0);
+    clone.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(clone);
     const center = box.getCenter(new THREE.Vector3());
-    scene.position.set(-center.x, -box.min.y, -center.z);
+    clone.position.set(-center.x, -box.min.y, -center.z);
+    return clone;
   }, [scene]);
 
   return (
     <group position={position} rotation={[0, -Math.PI / 2, 0]} scale={2.1}>
-      <primitive object={scene} />
+      <primitive object={clonedScene} />
     </group>
   );
 }
@@ -901,6 +1384,8 @@ function RoomProps() {
 }
 
 export default function DeskScene({ currentView, onSelectView }: SceneProps) {
+  const [cameraTargets, setCameraTargets] = useState(CAMERA_POSITIONS);
+
   return (
     <div className="w-full h-full">
       <Canvas
@@ -917,10 +1402,10 @@ export default function DeskScene({ currentView, onSelectView }: SceneProps) {
         <directionalLight position={[-3, 6, 3]} intensity={1.2} color="#fed7aa" />
         <pointLight position={[-1.9, 1.9, -1.2]} intensity={2.2} color="#fbbf24" distance={2.5} />
 
-        <CameraRig view={currentView} />
+        <CameraRig view={currentView} dynamicTargets={cameraTargets} />
 
         <Suspense fallback={null}>
-          <BakedRoom onSelectView={onSelectView} />
+          <BakedRoom onSelectView={onSelectView} onAnchorsReady={setCameraTargets} />
           <RoomProps />
         </Suspense>
 
@@ -951,3 +1436,4 @@ useGLTF.preload("/models/couch.glb");
 useGLTF.preload("/models/street-lamp.glb");
 useGLTF.preload("/models/mouse.glb");
 useGLTF.preload("/models/desk.glb");
+useGLTF.preload("/models/chair.glb");
