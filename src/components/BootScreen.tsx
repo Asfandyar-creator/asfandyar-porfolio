@@ -8,65 +8,81 @@ interface BootScreenProps {
   onEnter: (soundEnabled: boolean) => void;
 }
 
+const INITIAL_LOGS = [
+  "[INFO] Initializing PyTorch runtime...",
+  "[INFO] Loading weights from weights/checkpoint_faisalabad.pt",
+  `[INFO] Target: ${PORTFOLIO_DATA.headline}`,
+  "[INFO] Compiling Neural Graph & ThreeJS Environment...",
+  "[INFO] Mounting 3D workstation scene from ./room...",
+];
+
 export default function BootScreen({ onEnter }: BootScreenProps) {
   const [step, setStep] = useState(0);
   const [loss, setLoss] = useState(2.451);
   const [progress, setProgress] = useState(0);
-  const [logs, setLogs] = useState<string[]>([]);
+  const [logCount, setLogCount] = useState(0);
   const [isReady, setIsReady] = useState(false);
 
-  useEffect(() => {
-    const initialLogs = [
-      `$ python train.py --model ${PORTFOLIO_DATA.name.toLowerCase()}-v1.0 --device cuda:0`,
-      "[INFO] Initializing PyTorch runtime...",
-      `[INFO] Loading weights from weights/checkpoint_faisalabad.pt`,
-      `[INFO] Target: ${PORTFOLIO_DATA.headline}`,
-      "[INFO] Compiling Neural Graph & ThreeJS Environment...",
-    ];
-
-    let currentLog = 0;
+ useEffect(() => {
+    // 1. Reveal terminal logs steadily
     const logInterval = setInterval(() => {
-      if (currentLog < initialLogs.length) {
-        setLogs((prev) => [...prev, initialLogs[currentLog]]);
-        currentLog++;
-      } else {
-        clearInterval(logInterval);
-      }
-    }, 280);
-
-    const trainInterval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(trainInterval);
-          setIsReady(true);
-          return 100;
+      setLogCount((prev) => {
+        if (prev >= INITIAL_LOGS.length) {
+          clearInterval(logInterval);
+          return prev;
         }
-        const next = prev + 5;
-        setStep(Math.floor((next / 100) * 6000));
-        setLoss((l) => Math.max(0.012, +(l - 0.11).toFixed(3)));
-        return next;
+        return prev + 1;
       });
-    }, 60);
+    }, 650);
+
+    // 2. Realistic variable-speed progress bar with 2–3 random brief stalls!
+    let current = 0;
+    let timeoutId: ReturnType<typeof setTimeout>;
+
+    const tick = () => {
+      if (current >= 100) {
+        setIsReady(true);
+        return;
+      }
+
+      // Advance by a small random chunk (1% to 5%)
+      const jump = Math.floor(Math.random() * 5) + 1;
+      current = Math.min(100, current + jump);
+      setProgress(current);
+      setStep(Math.floor((current / 100) * 6000));
+      setLoss((l) => Math.max(0.012, +(l - jump * 0.024).toFixed(3)));
+
+      // 12% chance to briefly pause (350ms–850ms) like a real PyTorch compile step!
+      const shouldStall = current > 12 && current < 94 && Math.random() < 0.12;
+      const delay = shouldStall
+        ? 350 + Math.random() * 500 // Realistic pause
+        : 45 + Math.random() * 65;  // Normal snappy tick
+
+      timeoutId = setTimeout(tick, delay);
+    };
+
+    timeoutId = setTimeout(tick, 120);
 
     return () => {
       clearInterval(logInterval);
-      clearInterval(trainInterval);
+      clearTimeout(timeoutId);
     };
   }, []);
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#07080b] text-slate-300 font-mono p-4">
       <div className="w-full max-w-2xl bg-[#0d0f17] border border-[#1e2436] rounded-lg shadow-2xl p-6 relative overflow-hidden">
         {/* Glowing top line */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-900 via-emerald-500 to-emerald-400" />
 
-        {/* Terminal Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#1e2436] mb-4 text-xs text-slate-400">
-          <div className="flex items-center gap-2">
-            <Terminal size={16} className="text-emerald-400" />
-            <span>asfandyar@workstation: ~/portfolio_v1</span>
+        {/* Terminal Header with train.py command */}
+        <div className="flex items-center justify-between pb-4 border-b border-[#1e2436] mb-4 text-xs">
+          <div className="flex items-center gap-2 overflow-hidden">
+            <Terminal size={16} className="text-emerald-400 shrink-0" />
+            <span className="text-slate-200 truncate">
+              <span className="text-emerald-400 font-bold">$</span> python train.py --model asfandyar-1 --data ./room
+            </span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0 ml-2">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80 inline-block" />
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
@@ -74,14 +90,14 @@ export default function BootScreen({ onEnter }: BootScreenProps) {
         </div>
 
         {/* Terminal Logs */}
-        <div className="space-y-1.5 text-xs text-slate-400 mb-6 min-h-[130px]">
-          {logs.map((log, index) => (
+        <div className="space-y-1.5 text-xs text-slate-400 mb-6 min-h-[140px]">
+          {INITIAL_LOGS.slice(0, logCount).map((log, index) => (
             <p key={index} className="leading-relaxed">
               <span className="text-emerald-400">&gt;</span> {log}
             </p>
           ))}
-          {logs.length >= 5 && (
-            <p className="text-emerald-300 font-bold animate-pulse">
+          {logCount >= INITIAL_LOGS.length && (
+            <p className="text-emerald-300 font-bold animate-pulse pt-1">
               [TRAINING] step: {step}/6000 | loss: {loss.toFixed(4)} | accuracy: 99.8%
             </p>
           )}

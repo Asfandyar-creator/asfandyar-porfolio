@@ -39,6 +39,7 @@ export default function Home() {
   const [timeString, setTimeString] = useState<string>("");
   const [showAudioMenu, setShowAudioMenu] = useState(false);
   const [showDragHint, setShowDragHint] = useState(false);
+  const [introStage, setIntroStage] = useState<"idle" | "center" | "corner">("idle");
 
   const { playClickSound, playBootChime, volume, setVolume } = useSoundEffects(soundEnabled);
 
@@ -71,13 +72,23 @@ export default function Home() {
   }, [showAudioMenu]);
 
   const handleBootEnter = (sound: boolean) => {
-    setSoundEnabled(sound);
-    setBooted(true);
-    setShowDragHint(true);
-    if (sound) {
-      setTimeout(() => playBootChime(), 150);
-    }
+  setSoundEnabled(sound);
+  setBooted(true);
+  setIntroStage("center");
+  if (sound) {
+    setTimeout(() => playBootChime(), 150);
+  }
+};
+
+useEffect(() => {
+  if (introStage !== "center") return;
+  const toCornerTimer = setTimeout(() => setIntroStage("corner"), 1800);
+  const showHintTimer = setTimeout(() => setShowDragHint(true), 2500);
+  return () => {
+    clearTimeout(toCornerTimer);
+    clearTimeout(showHintTimer);
   };
+}, [introStage]);
 
   // Auto-hide the "Drag to Orbit" hint after 5 seconds or on first interaction
   useEffect(() => {
@@ -114,12 +125,10 @@ export default function Home() {
 
       {/* 2. Top HUD Navigation */}
       <header className="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3.5 bg-[#07080b]/80 backdrop-blur-md border-b border-[#1e2436] font-mono text-xs">
-        <div className="flex items-center gap-3">
-          <Terminal size={15} className="text-emerald-400" />
-          <span className="font-bold text-white tracking-wider">
-            {PORTFOLIO_DATA.name.toUpperCase()}&apos;S DESK
-          </span>
-          <span className="text-slate-500 hidden sm:inline">| {PORTFOLIO_DATA.location}</span>
+        <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#0d111a] border border-emerald-500/30 text-[11px]">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-slate-400">STATUS:</span>
+          <span className="text-emerald-400 font-bold">200 OK</span>
         </div>
 
         {/* Live Clock + Quick Links + Sound Toggle & Controller */}
@@ -237,6 +246,66 @@ export default function Home() {
       <div className="w-full h-full">
         <DeskScene currentView={currentView} onSelectView={handleSelectView} />
       </div>
+
+      {/* 3.5 Cinematic Intro Blur Backdrop (fades out after 1.8s) */}
+      {booted && (
+        <div
+          className={`fixed inset-0 z-10 pointer-events-none transition-all duration-1000 ease-out ${
+            introStage === "center"
+              ? "bg-black/35 backdrop-blur-md opacity-100"
+              : "bg-black/0 backdrop-blur-none opacity-0"
+          }`}
+        />
+      )}
+
+      {/* 3.6 Flying Name & Tagline: Starts Centered -> Glides to Bottom-Left Corner */}
+      {booted && (
+        <div
+          className={`fixed z-20 pointer-events-none transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] font-mono ${
+            introStage === "center"
+              ? "left-1/2 bottom-1/2 -translate-x-1/2 translate-y-1/2 text-center scale-100"
+              : "left-6 bottom-6 translate-x-0 translate-y-0 text-left scale-100"
+          }`}
+          style={{
+            opacity: currentView !== "overview" ? 0 : 1,
+          }}
+        >
+          <h1
+            className={`font-black tracking-[0.14em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] transition-all duration-1000 ${
+              introStage === "center"
+                ? "text-4xl sm:text-6xl"
+                : "text-base sm:text-lg tracking-[0.1em]"
+            }`}
+          >
+            {PORTFOLIO_DATA.name.toUpperCase()}
+          </h1>
+
+          {/* Center Tagline (visible while centered) */}
+          <p
+            className={`mt-2 text-xs sm:text-sm text-emerald-400 tracking-wide transition-all duration-700 ${
+              introStage === "center"
+                ? "opacity-100 max-h-10"
+                : "opacity-0 max-h-0 overflow-hidden mt-0"
+            }`}
+          >
+            I architect backends &amp; intelligent systems.
+          </p>
+
+          {/* Bottom-Left Role Subtitle (fades in once settled in the corner) */}
+          <div
+            className={`flex items-center gap-2 text-[10px] tracking-[0.14em] uppercase transition-all duration-700 ${
+              introStage === "corner"
+                ? "opacity-100 max-h-10 mt-0.5"
+                : "opacity-0 max-h-0 overflow-hidden mt-0"
+            }`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-slate-300">
+              AI &amp; Backend Engineer <span className="text-slate-500">·</span> Faisalabad
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* 4. Interactive Screen Overlay */}
       <ScreenOverlay currentView={currentView} onClose={() => handleSelectView("overview")} />

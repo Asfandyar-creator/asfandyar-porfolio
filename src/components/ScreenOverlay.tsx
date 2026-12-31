@@ -188,7 +188,9 @@ export default function ScreenOverlay({ currentView, onClose }: OverlayProps) {
               </h2>
               <div className="p-4 bg-[#07080b] border border-[#1e2436] rounded-lg">
                 <span className="text-xs text-emerald-400 font-bold">1+ YEAR FULL-TIME EXPERIENCE</span>
-                <h3 className="text-lg font-bold text-white mt-1">Backend &amp; AI Systems Engineer</h3>
+                <h3 className="text-lg font-bold text-white mt-1">
+                  Backend &amp; AI Systems Engineer — Omega RCM Solutions
+                </h3>
                 <p className="text-xs text-slate-300 mt-2">
                   Building fault-tolerant backend microservices, optimizing SQL and document queries, and integrating edge AI pipelines.
                 </p>

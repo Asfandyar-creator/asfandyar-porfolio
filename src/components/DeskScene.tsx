@@ -15,7 +15,7 @@ interface SceneProps {
 }
 
 const CAMERA_POSITIONS: Record<ViewTarget, { pos: [number, number, number]; lookAt: [number, number, number] }> = {
-  overview: { pos: [-4.8, 4.2, 6.2], lookAt: [0.3, 1.1, -0.45] },
+  overview: { pos: [6.2, 6.4, 8.4], lookAt: [0.65, 1.45, -0.45] },
   projects: { pos: [-0.45, 1.4, 1.35], lookAt: [-0.45, 1.32, 0.1] },
   about: { pos: [0.25, 1.62, 1.45], lookAt: [0.28, 1.35, -0.15] },
   experience: { pos: [1.5, 1.95, 1.35], lookAt: [1.5, 1.82, -0.6] },
@@ -710,7 +710,7 @@ function DeskPhone({ position, onClick }: { position: [number, number, number]; 
     <group
       position={position}
       rotation={[0, -0.35, 0]}
-      scale={1.45}
+      scale={2.50}
       onClick={(e) => {
         e.stopPropagation();
         onClick();
@@ -745,6 +745,84 @@ function DeskPhone({ position, onClick }: { position: [number, number, number]; 
         <planeGeometry args={[0.045, 0.004]} />
         <meshBasicMaterial color="#64748b" />
       </mesh>
+    </group>
+  );
+}
+
+// 3D Hardcover Notebook & Tilted Pen resting on the desk opposite the phone
+function DeskBookAndPen({
+  position,
+  rotation = [0, 0.22, 0],
+}: {
+  position: [number, number, number];
+  rotation?: [number, number, number];
+}) {
+  return (
+    <group position={position} rotation={rotation} scale={1.35}>
+      {/* Bottom Hardcover */}
+      <mesh position={[0, 0.006, 0]}>
+        <boxGeometry args={[0.36, 0.012, 0.48]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.65} metalness={0.1} />
+      </mesh>
+
+      {/* Cream Paper Pages Block */}
+      <mesh position={[0.006, 0.024, 0]}>
+        <boxGeometry args={[0.335, 0.026, 0.455]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.85} />
+      </mesh>
+
+      {/* Top Hardcover */}
+      <mesh position={[0, 0.042, 0]}>
+        <boxGeometry args={[0.36, 0.01, 0.48]} />
+        <meshStandardMaterial color="#0f172a" roughness={0.6} metalness={0.15} />
+      </mesh>
+
+      {/* Spine Binding on Left Edge (no Z-fighting!) */}
+      <mesh position={[-0.183, 0.024, 0]}>
+        <boxGeometry args={[0.012, 0.048, 0.482]} />
+        <meshStandardMaterial color="#10b981" roughness={0.5} metalness={0.2} />
+      </mesh>
+
+      {/* Elastic Bookmark Band / Emerald Accent Stripe */}
+      <mesh position={[0.11, 0.048, 0]}>
+        <boxGeometry args={[0.024, 0.003, 0.484]} />
+        <meshStandardMaterial color="#10b981" roughness={0.5} />
+      </mesh>
+
+      {/* Subtle Label Plaque on Cover */}
+      <mesh position={[-0.02, 0.048, -0.08]}>
+        <boxGeometry args={[0.16, 0.002, 0.06]} />
+        <meshStandardMaterial color="#334155" roughness={0.4} metalness={0.4} />
+      </mesh>
+
+      {/* Tilted Sleek Pen resting diagonally across the book cover */}
+      <group position={[0.02, 0.056, 0.06]} rotation={[Math.PI / 2, 0, -0.58]}>
+        {/* Pen Body */}
+        <mesh>
+          <cylinderGeometry args={[0.01, 0.01, 0.34, 16]} />
+          <meshStandardMaterial color="#334155" metalness={0.75} roughness={0.25} />
+        </mesh>
+        {/* Emerald Grip Ring */}
+        <mesh position={[0, 0.08, 0]}>
+          <cylinderGeometry args={[0.0108, 0.0108, 0.035, 16]} />
+          <meshStandardMaterial color="#34d399" roughness={0.35} metalness={0.2} />
+        </mesh>
+        {/* Silver Pocket Clip */}
+        <mesh position={[0.013, -0.07, 0]}>
+          <boxGeometry args={[0.004, 0.09, 0.008]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.15} />
+        </mesh>
+        {/* Pen Tip Cone */}
+        <mesh position={[0, 0.19, 0]}>
+          <coneGeometry args={[0.01, 0.042, 16]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+        </mesh>
+        {/* Top Clicker Button */}
+        <mesh position={[0, -0.178, 0]}>
+          <cylinderGeometry args={[0.007, 0.007, 0.018, 12]} />
+          <meshStandardMaterial color="#10b981" metalness={0.5} roughness={0.3} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -883,39 +961,167 @@ function WindowExterior({ zPos }: { zPos: number }) {
   );
 }
 
+// Hanging Experience Badge Card with gentle pendulum wave animation
+function WavingBadge({
+  position,
+  color,
+  company,
+  role,
+  tag,
+  phase = 0,
+}: {
+  position: [number, number, number];
+  color: string;
+  company: string;
+  role: string;
+  tag: string;
+  phase?: number;
+}) {
+  const pivotRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    if (pivotRef.current) {
+      const t = state.clock.elapsedTime;
+      // Gentle natural pendulum sway as if hanging on a lanyard
+      pivotRef.current.rotation.z = Math.sin(t * 1.4 + phase) * 0.045;
+      pivotRef.current.rotation.x = Math.cos(t * 1.1 + phase) * 0.025;
+    }
+  });
+
+  return (
+    // Pivot sits at the TOP hook on the pegboard so the card swings from the top!
+    <group ref={pivotRef} position={position}>
+      {/* Peg Hook */}
+      <mesh position={[0, 0, 0.02]}>
+        <boxGeometry args={[0.025, 0.025, 0.03]} />
+        <meshStandardMaterial color="#94a3b8" metalness={0.8} roughness={0.2} />
+      </mesh>
+
+      {/* Lanyard Strap (made longer!) */}
+      <mesh position={[0, -0.15, 0.025]}>
+        <boxGeometry args={[0.022, 0.30, 0.005]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+
+      {/* Metallic Clip */}
+      <mesh position={[0, -0.30, 0.028]}>
+        <boxGeometry args={[0.04, 0.022, 0.012]} />
+        <meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.2} />
+      </mesh>
+
+      {/* Card Body */}
+      <mesh position={[0, -0.44, 0.028]}>
+        <boxGeometry args={[0.24, 0.27, 0.012]} />
+        <meshBasicMaterial color="#f8fafc" />
+      </mesh>
+
+      {/* Colored Header Strip */}
+      <mesh position={[0, -0.34, 0.036]}>
+        <planeGeometry args={[0.24, 0.07]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+
+      {/* Tag on Header Strip */}
+      <Text
+        position={[0, -0.34, 0.039]}
+        fontSize={0.022}
+        color="#ffffff"
+        anchorX="center"
+        anchorY="middle"
+      >
+        {tag}
+      </Text>
+
+      {/* Company Name */}
+      <Text
+        position={[0, -0.42, 0.038]}
+        fontSize={0.025}
+        maxWidth={0.21}
+        textAlign="center"
+        color="#0f172a"
+        anchorX="center"
+        anchorY="middle"
+      >
+        {company}
+      </Text>
+
+      {/* Role Title */}
+      <Text
+        position={[0, -0.485, 0.038]}
+        fontSize={0.019}
+        maxWidth={0.21}
+        textAlign="center"
+        color="#475569"
+        anchorX="center"
+        anchorY="middle"
+      >
+        {role}
+      </Text>
+
+      {/* Bottom Barcode Accent */}
+      <mesh position={[0, -0.545, 0.036]}>
+        <planeGeometry args={[0.16, 0.014]} />
+        <meshBasicMaterial color="#0f172a" />
+      </mesh>
+    </group>
+  );
+}
+
 function PegboardBadges({ box }: { box: THREE.Box3 }) {
   if (box.isEmpty()) return null;
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
 
-  const badges = [
-    { xOffset: -0.42, color: "#ef4444" },
-    { xOffset: -0.21, color: "#14b8a6" },
-    { xOffset: 0.0, color: "#0f172a" },
-    { xOffset: 0.21, color: "#3b82f6" },
-    { xOffset: 0.42, color: "#10b981" },
+  // Spread naturally across the ENTIRE pegboard — well away from the 2 waving cards!
+  const stickyNotes = [
+    { pos: [-1.18, 0.24, 0.02] as [number, number, number], color: "#fef08a", rot: 0.11 },   // Far Top-Left (Yellow)
+    { pos: [-1.05, -0.26, 0.02] as [number, number, number], color: "#6ee7b7", rot: -0.09 }, // Far Bottom-Left (Mint)
+    { pos: [-0.74, 0.02, 0.02] as [number, number, number], color: "#7dd3fc", rot: 0.07 },   // Mid-Left (Sky Blue)
+    { pos: [0.76, 0.22, 0.02] as [number, number, number], color: "#fbcfe8", rot: -0.10 },   // Mid-Right (Soft Pink)
+    { pos: [1.14, -0.05, 0.02] as [number, number, number], color: "#fed7aa", rot: 0.13 },   // Far-Right (Warm Peach)
+    { pos: [0.95, -0.32, 0.02] as [number, number, number], color: "#fef08a", rot: -0.07 },  // Far Bottom-Right (Yellow)
+    { pos: [-0.04, -0.36, 0.02] as [number, number, number], color: "#c4b5fd", rot: 0.05 },  // Bottom-Center (Lavender)
   ];
 
   return (
     <group position={[center.x, center.y, center.z]}>
+      {/* Restored Emerald Glow Board Backing */}
       <mesh position={[0, 0, -0.02]}>
         <planeGeometry args={[size.x + 0.08, size.y + 0.08]} />
         <meshBasicMaterial color="#34d399" transparent opacity={0.22} />
       </mesh>
 
-      {badges.map((b, i) => (
-        <group key={i} position={[b.xOffset, 0.02, 0.03]}>
-          <mesh position={[0, 0.04, 0]}>
-            <boxGeometry args={[0.02, 0.22, 0.005]} />
-            <meshBasicMaterial color={b.color} />
+      {/* Card 1: Omega RCM Solutions (Full-Time) */}
+      <WavingBadge
+        position={[-0.32, 0.36, 0]}
+        color="#10b981"
+        tag="1+ YR FULL-TIME"
+        company="Omega RCM Solutions"
+        role={"Backend & AI\nSystems Engineer"}
+        phase={0}
+      />
+
+      {/* Card 2: PeoplePerHour (Freelance) */}
+      <WavingBadge
+        position={[0.32, 0.36, 0]}
+        color="#0ea5e9"
+        tag="FREELANCE"
+        company="PeoplePerHour"
+        role={"AI & Automation\nClient Services"}
+        phase={1.8}
+      />
+
+      {/* Random Sticky Notes Pinned on the Board */}
+      {stickyNotes.map((note, idx) => (
+        <group key={idx} position={note.pos} rotation={[0, 0, note.rot]}>
+          <mesh>
+            <boxGeometry args={[0.09, 0.09, 0.006]} />
+            <meshBasicMaterial color={note.color} />
           </mesh>
-          <mesh position={[0, -0.1, 0.004]}>
-            <boxGeometry args={[0.13, 0.17, 0.01]} />
-            <meshBasicMaterial color="#f8fafc" />
-          </mesh>
-          <mesh position={[0, -0.04, 0.011]}>
-            <planeGeometry args={[0.13, 0.04]} />
-            <meshBasicMaterial color={b.color} />
+          {/* Tiny Pushpin */}
+          <mesh position={[0, 0.032, 0.006]}>
+            <cylinderGeometry args={[0.008, 0.008, 0.008, 12]} />
+            <meshBasicMaterial color="#0f172a" />
           </mesh>
         </group>
       ))}
@@ -1203,7 +1409,7 @@ function BakedRoom({
     ];
 
     onAnchorsReady({
-      overview: { pos: [-4.8, 4.2, 6.2], lookAt: [0.3, 1.1, -0.45] },
+      overview: { pos: [6.2, 6.4, 8.4], lookAt: [0.65, 1.45, -0.45] },
       projects: {
         pos: [projCenter.x - 0.1, projCenter.y + 0.15, projCenter.z + 1.55],
         lookAt: [projCenter.x, projCenter.y, projCenter.z],
@@ -1285,6 +1491,15 @@ function BakedRoom({
               anchors.projectsCenter[2] - 0.80,
             ]}
             onClick={() => onSelectView("contact")}
+          />
+          {/* 3D Notebook & Tilted Pen on the opposite side of the desk from the Phone */}
+          <DeskBookAndPen
+            position={[
+              anchors.projectsCenter[0] - 1.80, // X: opposite side of phone (+2)
+              anchors.deskSurfaceY + 0.05,      // Y: flush on black tabletop
+              anchors.projectsCenter[2] - 0.3, // Z: forward near front of desk
+            ]}
+            rotation={[0, 0.22, 0]}
           />
 
           <DiamondMarker
@@ -1412,7 +1627,7 @@ export default function DeskScene({ currentView, onSelectView }: SceneProps) {
   return (
     <div className="w-full h-full">
       <Canvas
-        camera={{ position: [-4.8, 4.2, 6.2], fov: 44 }}
+        camera={{ position: [6.2, 6.4, 8.4], fov: 44 }}
         gl={{
           antialias: true,
           outputColorSpace: THREE.SRGBColorSpace,
@@ -1434,18 +1649,19 @@ export default function DeskScene({ currentView, onSelectView }: SceneProps) {
 
         <OrbitControls
           makeDefault
-          target={[0.3, 1.1, -0.45]}
+          target={[0.65, 1.45, -0.45]}
           enableZoom={true}
           enablePan={false}
           enableRotate={true}
           enableDamping={true}
           dampingFactor={0.05}
           minDistance={1.5}
-          maxDistance={9.5}
+          maxDistance={12}
           minPolarAngle={0.25}
           maxPolarAngle={Math.PI / 2 - 0.08}
-          minAzimuthAngle={-Math.PI / 2.2}
-          maxAzimuthAngle={Math.PI / 2.2}
+          // Stops cleanly BEFORE going behind the left/right walls!
+          minAzimuthAngle={-Math.PI / 5}   // Left limit (~-36°) — stops before left wall!
+          maxAzimuthAngle={Math.PI / 2.4}  // Right limit (~+75°) — keeps your 6.2 load view!
         />
       </Canvas>
     </div>
