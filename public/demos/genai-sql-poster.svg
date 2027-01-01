@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" role="img" aria-label="GenAI SQL Agent interface schematic">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091a20"/>
+      <stop offset="100%" stop-color="#061217"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2ee6c5" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#5fc8e0" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="bar1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5fc8e0"/>
+      <stop offset="100%" stop-color="#2b6f8f"/>
+    </linearGradient>
+    <linearGradient id="bar2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2ee6c5"/>
+      <stop offset="100%" stop-color="#0e7060"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="800" fill="url(#bg)"/>
+  <circle cx="1060" cy="140" r="260" fill="#5fc8e0" opacity="0.08"/>
+  <circle cx="200" cy="700" r="240" fill="#2ee6c5" opacity="0.08"/>
+  <g opacity="0.06" stroke="#c8d4f0" stroke-width="1">
+    <path d="M0 160H1280M0 320H1280M0 480H1280M0 640H1280M256 0V800M512 0V800M768 0V800M1024 0V800"/>
+  </g>
+  <!-- Top pill -->
+  <rect x="64" y="54" width="250" height="36" rx="18" fill="#0f262e" stroke="#5fc8e0" stroke-opacity="0.45"/>
+  <circle cx="88" cy="72" r="5" fill="#5fc8e0"/>
+  <text x="104" y="77" fill="#c8e9f5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="1.4">GENAI &amp; DATA · GPT-4O</text>
+  <!-- Left chat + SQL window -->
+  <rect x="64" y="122" width="580" height="584" rx="20" fill="#0c1f26" stroke="#ffffff" stroke-opacity="0.1"/>
+  <rect x="64" y="122" width="580" height="48" rx="20" fill="#112a33"/>
+  <circle cx="96" cy="146" r="6" fill="#ffb454"/>
+  <circle cx="118" cy="146" r="6" fill="#ffc56e"/>
+  <circle cx="140" cy="146" r="6" fill="#8fd3c1"/>
+  <text x="168" y="151" fill="#8f98b8" font-family="ui-monospace, Menlo, monospace" font-size="13">streamlit · sql-agent.py</text>
+  <!-- User bubble -->
+  <rect x="136" y="198" width="474" height="66" rx="14" fill="#202a4e" stroke="#2ee6c5" stroke-opacity="0.35"/>
+  <text x="158" y="226" fill="#2ee6c5" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1">YOU</text>
+  <text x="158" y="249" fill="#e8f4f1" font-family="system-ui, sans-serif" font-size="17">Show top 5 sales by region and plot a bar chart</text>
+  <!-- Schema aware pill -->
+  <rect x="96" y="286" width="320" height="34" rx="8" fill="#102536" stroke="#5fc8e0" stroke-opacity="0.35"/>
+  <text x="112" y="308" fill="#7cd8f2" font-family="ui-monospace, Menlo, monospace" font-size="13">schema: 5 tables · FKs resolved</text>
+  <!-- SQL block -->
+  <rect x="96" y="338" width="514" height="196" rx="14" fill="#0b0f20" stroke="#5fc8e0" stroke-opacity="0.28"/>
+  <text x="118" y="370" fill="#6f789a" font-family="ui-monospace, Menlo, monospace" font-size="13">-- auto-generated MS SQL query</text>
+  <text x="118" y="402" fill="#2ee6c5" font-family="ui-monospace, Menlo, monospace" font-size="16">SELECT TOP <tspan fill="#ffc56e">5</tspan> <tspan fill="#e8f4f1">r.RegionName,</tspan></text>
+  <text x="148" y="430" fill="#5fc8e0" font-family="ui-monospace, Menlo, monospace" font-size="16">SUM<tspan fill="#e8f4f1">(o.TotalAmount) AS Revenue</tspan></text>
+  <text x="118" y="458" fill="#2ee6c5" font-family="ui-monospace, Menlo, monospace" font-size="16">FROM <tspan fill="#e8f4f1">Orders o</tspan></text>
+  <text x="118" y="486" fill="#2ee6c5" font-family="ui-monospace, Menlo, monospace" font-size="16">JOIN <tspan fill="#e8f4f1">Regions r ON o.RegionId = r.Id</tspan></text>
+  <text x="118" y="514" fill="#2ee6c5" font-family="ui-monospace, Menlo, monospace" font-size="16">GROUP BY <tspan fill="#e8f4f1">r.RegionName </tspan>ORDER BY <tspan fill="#e8f4f1">Revenue DESC;</tspan></text>
+  <!-- Memory + auth chips -->
+  <rect x="96" y="558" width="246" height="44" rx="10" fill="#0f262e" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="116" y="585" fill="#d7d2e4" font-family="ui-monospace, Menlo, monospace" font-size="13">✓ multi-turn memory</text>
+  <rect x="358" y="558" width="252" height="44" rx="10" fill="#0f262e" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="378" y="585" fill="#d7d2e4" font-family="ui-monospace, Menlo, monospace" font-size="13">✓ trusted windows auth</text>
+  <rect x="96" y="618" width="514" height="58" rx="12" fill="url(#glow)" stroke="#2ee6c5" stroke-opacity="0.3"/>
+  <text x="118" y="653" fill="#f8eef1" font-family="system-ui, sans-serif" font-size="17" font-weight="600">GenAI SQL Autonomous Agent</text>
+  <text x="530" y="653" fill="#7cd8f2" font-family="ui-monospace, Menlo, monospace" font-size="13">ODBC 17</text>
+  <!-- Right chart window -->
+  <rect x="676" y="122" width="540" height="584" rx="20" fill="#0c1f26" stroke="#ffffff" stroke-opacity="0.1"/>
+  <rect x="676" y="122" width="540" height="48" rx="20" fill="#112a33"/>
+  <text x="708" y="151" fill="#8f98b8" font-family="ui-monospace, Menlo, monospace" font-size="13">matplotlib · auto-chart.png</text>
+  <rect x="1084" y="134" width="108" height="24" rx="6" fill="#233058"/>
+  <text x="1102" y="150" fill="#a8e6ff" font-family="ui-monospace, Menlo, monospace" font-size="11">DOWNLOAD</text>
+  <text x="716" y="218" fill="#e8f4f1" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Top 5 Revenue by Region</text>
+  <text x="716" y="244" fill="#8f98b8" font-family="ui-monospace, Menlo, monospace" font-size="13">Compiled automatically from query output</text>
+  <!-- Gridlines -->
+  <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+    <line x1="726" y1="300" x2="1172" y2="300"/>
+    <line x1="726" y1="370" x2="1172" y2="370"/>
+    <line x1="726" y1="440" x2="1172" y2="440"/>
+    <line x1="726" y1="510" x2="1172" y2="510"/>
+    <line x1="726" y1="580" x2="1172" y2="580"/>
+  </g>
+  <!-- Bars -->
+  <rect x="748" y="314" width="58" height="266" rx="8" fill="url(#bar2)"/>
+  <rect x="832" y="362" width="58" height="218" rx="8" fill="url(#bar1)"/>
+  <rect x="916" y="408" width="58" height="172" rx="8" fill="url(#bar2)" opacity="0.85"/>
+  <rect x="1000" y="446" width="58" height="134" rx="8" fill="url(#bar1)" opacity="0.85"/>
+  <rect x="1084" y="492" width="58" height="88" rx="8" fill="url(#bar1)" opacity="0.65"/>
+  <!-- Labels -->
+  <g fill="#9aa3c2" font-family="ui-monospace, Menlo, monospace" font-size="12" text-anchor="middle">
+    <text x="777" y="608">R1</text>
+    <text x="861" y="608">R2</text>
+    <text x="945" y="608">R3</text>
+    <text x="1029" y="608">R4</text>
+    <text x="1113" y="608">R5</text>
+  </g>
+  <!-- Footer chips -->
+  <text x="716" y="658" fill="#8f98b8" font-family="ui-monospace, Menlo, monospace" font-size="13">Python · LangChain · OpenAI GPT-4o · SQL Server</text>
+  <rect x="1086" y="54" width="130" height="36" rx="18" fill="#0f262e" stroke="#8fd3c1" stroke-opacity="0.4"/>
+  <text x="1108" y="77" fill="#a8f0da" font-family="ui-monospace, Menlo, monospace" font-size="13">OPEN SOURCE</text>
+</svg>

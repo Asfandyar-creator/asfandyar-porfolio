@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" role="img" aria-label="Production Backend and PeoplePerHour Automation Cluster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11162b"/>
+      <stop offset="100%" stop-color="#061217"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="800" fill="url(#bg)"/>
+  <circle cx="240" cy="200" r="260" fill="#5fc8e0" opacity="0.08"/>
+  <circle cx="1040" cy="640" r="240" fill="#2ee6c5" opacity="0.07"/>
+  <rect x="64" y="54" width="320" height="36" rx="18" fill="#18213d" stroke="#5fc8e0" stroke-opacity="0.45"/>
+  <circle cx="88" cy="72" r="5" fill="#8fd3c1"/>
+  <text x="104" y="77" fill="#c8e9f5" font-family="ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1.4">BACKEND &amp; FREELANCING</text>
+  <rect x="1000" y="54" width="216" height="36" rx="18" fill="#182a2e" stroke="#8fd3c1" stroke-opacity="0.45"/>
+  <text x="1028" y="77" fill="#a8f0da" font-family="ui-monospace, Menlo, monospace" font-size="13">8/8 SERVICES ACTIVE</text>
+  <text x="64" y="152" fill="#e8f4f1" font-family="system-ui, sans-serif" font-size="42" font-weight="700">Backend &amp; PPH Systems</text>
+  <text x="64" y="190" fill="#a8a0c2" font-family="system-ui, sans-serif" font-size="20">Omega RCM Solutions microservices + PeoplePerHour automation contracts</text>
+  <!-- Service grid -->
+  <g font-family="ui-monospace, Menlo, monospace">
+    <rect x="64" y="238" width="272" height="148" rx="16" fill="#141b33" stroke="#5fc8e0" stroke-opacity="0.45"/>
+    <circle cx="96" cy="272" r="6" fill="#8fd3c1"/><text x="114" y="277" fill="#e8f4f1" font-size="16" font-weight="700">fastapi-core</text>
+    <text x="88" y="314" fill="#8f98b8" font-size="13">Async REST gateway</text>
+    <text x="88" y="356" fill="#8fd3c1" font-size="13">99.9% · up 42d</text>
+
+    <rect x="357" y="238" width="272" height="148" rx="16" fill="#141b33" stroke="#2ee6c5" stroke-opacity="0.45"/>
+    <circle cx="389" cy="272" r="6" fill="#8fd3c1"/><text x="407" y="277" fill="#e8f4f1" font-size="16" font-weight="700">postgres-db</text>
+    <text x="381" y="314" fill="#8f98b8" font-size="13">Schemas &amp; migrations</text>
+    <text x="381" y="356" fill="#8fd3c1" font-size="13">100% · up 64d</text>
+
+    <rect x="650" y="238" width="272" height="148" rx="16" fill="#141b33" stroke="#ffc56e" stroke-opacity="0.45"/>
+    <circle cx="682" cy="272" r="6" fill="#8fd3c1"/><text x="700" y="277" fill="#e8f4f1" font-size="16" font-weight="700">redis-queue</text>
+    <text x="674" y="314" fill="#8f98b8" font-size="13">Batch task queues</text>
+    <text x="674" y="356" fill="#8fd3c1" font-size="13">100% · up 64d</text>
+
+    <rect x="944" y="238" width="272" height="148" rx="16" fill="#141b33" stroke="#48c9b0" stroke-opacity="0.45"/>
+    <circle cx="976" cy="272" r="6" fill="#8fd3c1"/><text x="994" y="277" fill="#e8f4f1" font-size="16" font-weight="700">docker-engine</text>
+    <text x="968" y="314" fill="#8f98b8" font-size="13">Container runtime</text>
+    <text x="968" y="356" fill="#8fd3c1" font-size="13">100% · up 64d</text>
+
+    <rect x="64" y="408" width="272" height="148" rx="16" fill="#141b33" stroke="#8fd3c1" stroke-opacity="0.45"/>
+    <circle cx="96" cy="442" r="6" fill="#8fd3c1"/><text x="114" y="447" fill="#e8f4f1" font-size="16" font-weight="700">gpt4o-sql-agent</text>
+    <text x="88" y="484" fill="#8f98b8" font-size="13">NL → SQL engine</text>
+    <text x="88" y="526" fill="#8fd3c1" font-size="13">100% · up 18d</text>
+
+    <rect x="357" y="408" width="272" height="148" rx="16" fill="#141b33" stroke="#8fd3c1" stroke-opacity="0.45"/>
+    <circle cx="389" cy="442" r="6" fill="#8fd3c1"/><text x="407" y="447" fill="#e8f4f1" font-size="16" font-weight="700">yolov8-vision</text>
+    <text x="381" y="484" fill="#8f98b8" font-size="13">Edge CUDA inference</text>
+    <text x="381" y="526" fill="#8fd3c1" font-size="13">100% · up 31d</text>
+
+    <rect x="650" y="408" width="272" height="148" rx="16" fill="#141b33" stroke="#8fd3c1" stroke-opacity="0.45"/>
+    <circle cx="682" cy="442" r="6" fill="#8fd3c1"/><text x="700" y="447" fill="#e8f4f1" font-size="16" font-weight="700">deepsort-tracker</text>
+    <text x="674" y="484" fill="#8f98b8" font-size="13">ROI object tracking</text>
+    <text x="674" y="526" fill="#8fd3c1" font-size="13">100% · up 31d</text>
+
+    <rect x="944" y="408" width="272" height="148" rx="16" fill="#231830" stroke="#2ee6c5" stroke-opacity="0.55"/>
+    <circle cx="976" cy="442" r="6" fill="#2ee6c5"/><text x="994" y="447" fill="#e8f4f1" font-size="16" font-weight="700">pph-automation</text>
+    <text x="968" y="484" fill="#d3b8c9" font-size="13">Scrapers &amp; APIs</text>
+    <text x="968" y="526" fill="#2ee6c5" font-size="13">100% · up 12d</text>
+  </g>
+  <!-- Bottom telemetry bar -->
+  <rect x="64" y="596" width="1152" height="136" rx="18" fill="#07141a" stroke="#ffffff" stroke-opacity="0.1"/>
+  <g font-family="ui-monospace, Menlo, monospace">
+    <text x="96" y="642" fill="#8f98b8" font-size="13">HOST</text>
+    <text x="96" y="676" fill="#e8f4f1" font-size="22" font-weight="700">asfandyar@backend-cluster</text>
+    <text x="96" y="706" fill="#5fc8e0" font-size="13">region PK-FSD · Faisalabad, Pakistan</text>
+
+    <text x="580" y="642" fill="#8f98b8" font-size="13">GPU</text>
+    <text x="580" y="678" fill="#8fd3c1" font-size="24" font-weight="700">18%</text>
+
+    <text x="720" y="642" fill="#8f98b8" font-size="13">VRAM</text>
+    <text x="720" y="678" fill="#ffc56e" font-size="24" font-weight="700">6.2G / 12G</text>
+
+    <text x="940" y="642" fill="#8f98b8" font-size="13">LATENCY</text>
+    <text x="940" y="678" fill="#2ee6c5" font-size="24" font-weight="700">14ms</text>
+
+    <text x="1090" y="642" fill="#8f98b8" font-size="13">DELIVERY</text>
+    <text x="1090" y="678" fill="#a8f0da" font-size="24" font-weight="700">100%</text>
+  </g>
+</svg>

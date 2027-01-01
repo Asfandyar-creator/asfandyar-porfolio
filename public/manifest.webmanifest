@@ -1,0 +1,41 @@
+{
+  "name": "Asfandyar's Desk — AI & Backend Engineer",
+  "short_name": "Asfandyar's Desk",
+  "description": "Asfandyar's interactive 3D portfolio desk: GenAI agents, computer vision, backend architecture, experience, an AI guide and contact.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071115",
+  "theme_color": "#071115",
+  "categories": ["portfolio", "personal", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ask Desk AI",
+      "short_name": "Ask AI",
+      "description": "Ask the AI guide about Asfandyar's work",
+      "url": "/?ask=What%20has%20Asfandyar%20shipped%3F",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Projects",
+      "short_name": "Projects",
+      "description": "Open the project explorer",
+      "url": "/?view=projects",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Recruiter snapshot",
+      "short_name": "Snapshot",
+      "description": "One-page brief of Asfandyar's experience and work",
+      "url": "/?view=snapshot",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

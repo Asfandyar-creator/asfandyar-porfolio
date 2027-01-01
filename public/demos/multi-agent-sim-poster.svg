@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" role="img" aria-label="Multi-AI Agent System architecture diagram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#151430"/>
+      <stop offset="100%" stop-color="#061217"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="800" fill="url(#bg)"/>
+  <circle cx="640" cy="400" r="340" fill="#48c9b0" opacity="0.08"/>
+  <rect x="64" y="54" width="306" height="36" rx="18" fill="#1f1c42" stroke="#48c9b0" stroke-opacity="0.5"/>
+  <circle cx="88" cy="72" r="5" fill="#48c9b0"/>
+  <text x="104" y="77" fill="#ded4ff" font-family="ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1.4">AGENTIC AI · LANGGRAPH</text>
+  <text x="64" y="152" fill="#e8f4f1" font-family="system-ui, sans-serif" font-size="42" font-weight="700">Multi-AI Agent System</text>
+  <text x="64" y="190" fill="#a8a0c2" font-family="system-ui, sans-serif" font-size="20">Role-specialized agents collaborating from problem statement to graded validation</text>
+  <!-- Edges -->
+  <g stroke="#48c9b0" stroke-opacity="0.55" stroke-width="3" fill="none">
+    <path d="M350 380 L470 380"/>
+    <path d="M640 310 L640 248 L880 248 L880 284"/>
+    <path d="M800 380 L870 380"/>
+    <path d="M640 462 L640 536 L880 536 L880 500"/>
+    <path d="M1030 578 L1030 626 L210 626 L210 472" stroke-dasharray="9 7" stroke="#5fc8e0"/>
+  </g>
+  <polygon points="468,372 482,380 468,388" fill="#48c9b0"/>
+  <polygon points="866,372 880,380 866,388" fill="#48c9b0"/>
+  <polygon points="202,474 210,460 218,474" fill="#5fc8e0"/>
+  <!-- Business Entity -->
+  <rect x="64" y="294" width="286" height="170" rx="18" fill="#1b1c36" stroke="#ffc56e" stroke-width="2"/>
+  <text x="90" y="330" fill="#ffc56e" font-family="ui-monospace, Menlo, monospace" font-size="13">BUSINESS ENTITY</text>
+  <text x="90" y="366" fill="#e8f4f1" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Problem &amp; Eval</text>
+  <text x="90" y="400" fill="#b4bad4" font-family="ui-monospace, Menlo, monospace" font-size="13">• Problem statement</text>
+  <text x="90" y="424" fill="#b4bad4" font-family="ui-monospace, Menlo, monospace" font-size="13">• Evaluate solution</text>
+  <text x="90" y="448" fill="#b4bad4" font-family="ui-monospace, Menlo, monospace" font-size="13">• Grade on results</text>
+  <!-- Student Agent -->
+  <rect x="484" y="294" width="316" height="170" rx="18" fill="#1b2242" stroke="#2ee6c5" stroke-width="2.5"/>
+  <text x="510" y="330" fill="#2ee6c5" font-family="ui-monospace, Menlo, monospace" font-size="13">STUDENT AGENT</text>
+  <text x="510" y="366" fill="#e8f4f1" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Reason &amp; Implement</text>
+  <text x="510" y="400" fill="#cfd3e8" font-family="ui-monospace, Menlo, monospace" font-size="13">• Convert to analytical plan</text>
+  <text x="510" y="424" fill="#cfd3e8" font-family="ui-monospace, Menlo, monospace" font-size="13">• Attempt &amp; implement</text>
+  <text x="510" y="448" fill="#cfd3e8" font-family="ui-monospace, Menlo, monospace" font-size="13">• Final validation loop</text>
+  <!-- Teacher Agent -->
+  <rect x="880" y="220" width="336" height="150" rx="18" fill="#17243a" stroke="#5fc8e0" stroke-width="2"/>
+  <text x="906" y="256" fill="#5fc8e0" font-family="ui-monospace, Menlo, monospace" font-size="13">TEACHER AGENT</text>
+  <text x="906" y="290" fill="#e8f4f1" font-family="system-ui, sans-serif" font-size="21" font-weight="700">Guidance &amp; Validation</text>
+  <text x="906" y="320" fill="#b4bad4" font-family="ui-monospace, Menlo, monospace" font-size="13">• Broad guidance if stuck</text>
+  <text x="906" y="344" fill="#b4bad4" font-family="ui-monospace, Menlo, monospace" font-size="13">• Knowledge base &amp; grading</text>
+  <!-- TA Agent -->
+  <rect x="880" y="420" width="336" height="150" rx="18" fill="#182a34" stroke="#8fd3c1" stroke-width="2"/>
+  <text x="906" y="456" fill="#8fd3c1" font-family="ui-monospace, Menlo, monospace" font-size="13">TA AGENT</text>
+  <text x="906" y="490" fill="#e8f4f1" font-family="system-ui, sans-serif" font-size="21" font-weight="700">Task-Specific Coaching</text>
+  <text x="906" y="520" fill="#b4bad4" font-family="ui-monospace, Menlo, monospace" font-size="13">• Tracks granular progress</text>
+  <text x="906" y="544" fill="#b4bad4" font-family="ui-monospace, Menlo, monospace" font-size="13">• Specific task hints</text>
+  <!-- Sibling agent repos pill row -->
+  <text x="64" y="684" fill="#8f98b8" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1.2">RELATED GITHUB AGENT WORK</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="13">
+    <rect x="64" y="700" width="290" height="44" rx="10" fill="#171b33" stroke="#ffffff" stroke-opacity="0.1"/>
+    <text x="84" y="727" fill="#ded4ff">Simulation_Search_Engine_Agent</text>
+    <rect x="372" y="700" width="286" height="44" rx="10" fill="#171b33" stroke="#ffffff" stroke-opacity="0.1"/>
+    <text x="392" y="727" fill="#a8e6ff">AI_Adaptive_Simulation_Agent</text>
+    <rect x="676" y="700" width="176" height="44" rx="10" fill="#171b33" stroke="#ffffff" stroke-opacity="0.1"/>
+    <text x="702" y="727" fill="#a8f0da">Crewai_Agents</text>
+    <rect x="870" y="700" width="166" height="44" rx="10" fill="#171b33" stroke="#ffffff" stroke-opacity="0.1"/>
+    <text x="902" y="727" fill="#b8fff2">LangGraph_</text>
+    <rect x="1054" y="700" width="162" height="44" rx="10" fill="#171b33" stroke="#ffffff" stroke-opacity="0.1"/>
+    <text x="1076" y="727" fill="#ffe0ad">Groq_LPU_Bot</text>
+  </g>
+</svg>

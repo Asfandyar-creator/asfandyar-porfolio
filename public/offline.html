@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071115" />
+    <title>Offline — Asfandyar's Desk</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 28px;
+        background: radial-gradient(60% 60% at 50% 20%, #0d262c 0%, #071115 70%);
+        color: #e8f4f1; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center;
+      }
+      .card { max-width: 480px; }
+      .face {
+        width: 108px; height: 78px; margin: 0 auto 26px; border-radius: 14px; background: #123039;
+        padding: 6px; display: grid; place-items: center;
+      }
+      .face span {
+        width: 100%; height: 100%; border-radius: 8px; background: #2ee6c5;
+        display: flex; align-items: center; justify-content: center; gap: 22px;
+      }
+      .face i { width: 9px; height: 24px; background: #06201c; border-radius: 1px; }
+      .k {
+        font: 11px ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: .2em;
+        text-transform: uppercase; color: #2ee6c5; margin: 0 0 12px;
+      }
+      h1 { font-size: clamp(26px, 6vw, 36px); line-height: 1.1; margin: 0 0 14px; }
+      p { color: #94b4b0; line-height: 1.6; margin: 0 0 26px; }
+      a.btn {
+        display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 12px;
+        background: #2ee6c5; color: #06201c; font-weight: 700; text-decoration: none; font-size: 15px;
+      }
+      a.btn:focus-visible { outline: 2px solid #e8f4f1; outline-offset: 3px; }
+      small { display: block; margin-top: 22px; color: #8b86a2; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="face" aria-hidden="true"><span><i></i><i></i></span></div>
+      <p class="k">No connection</p>
+      <h1>The desk is offline.</h1>
+      <p>
+        The room couldn't reach the network, so this page is what loaded from cache. Your connection may be
+        back already — try the desk again. Pages you visited earlier may still work offline.
+      </p>
+      <a class="btn" href="/">Reopen Asfandyar's Desk</a>
+      <small>Asfandyar · AI &amp; Backend Engineer · Faisalabad</small>
+    </main>
+  </body>
+</html>
